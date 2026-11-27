@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — TPO Placement Officer Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="theme-tpo">
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/tpo" class="sidebar-brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #F97316, #EA580C);"><i class="bi bi-mortarboard-fill"></i></div>
+      <span>CampusHire</span>
+    </a>
+
+    <div class="portal-badge" style="color: #FED7AA; border-color: rgba(249, 115, 22, 0.3); background: rgba(249, 115, 22, 0.1);">
+      <i class="bi bi-people"></i> Placement Officer Portal
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a href="/tpo" class="active" style="background: #F97316;"><i class="bi bi-house-door-fill"></i> Dashboard</a></li>
+      <li><a href="/tpo/students"><i class="bi bi-person-lines-fill"></i> Students</a></li>
+      <li><a href="/tpo/companies"><i class="bi bi-buildings"></i> Companies</a></li>
+      <li><a href="/tpo/approvals"><i class="bi bi-check2-square"></i> Job Approvals <span class="badge-pill">7</span></a></li>
+      <li><a href="/tpo/drives"><i class="bi bi-calendar-check"></i> Placement Drives</a></li>
+      <li><a href="/tpo/analytics"><i class="bi bi-graph-up"></i> Analytics</a></li>
+      <li><a href="/tpo/reports"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="bi bi-award" style="font-size: 3rem;"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOP NAVBAR -->
+    <header class="top-navbar">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill px-3 py-2 text-white" style="background: #F97316; font-size: 0.8rem; font-weight: 600;">
+          <i class="bi bi-shield-shaded me-1"></i> Placement Officer Portal
+        </span>
+      </div>
+
+      <div class="top-nav-actions">
+        <!-- Notification button -->
+        <button class="icon-btn" title="Notifications" data-bs-toggle="modal" data-bs-target="#tpoNotificationsModal">
+          <i class="bi bi-bell"></i>
+          <span class="notify-dot" style="background: #F97316;"></span>
+        </button>
+
+        <!-- User Profile Dropdown -->
+        <div class="dropdown">
+          <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <div class="user-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="background: #F97316;"
+                 th:text="${currentUser != null ? #strings.substring(currentUser.name, 0, 1) : 'T'}">T</div>
+            <div class="user-info">
+              <span class="user-name" th:text="${currentUser != null ? currentUser.name : 'TPO Admin'}">TPO Admin</span>
+              <span class="user-sub" th:text="${currentUser != null && currentUser.department != null && !currentUser.department.isEmpty() ? currentUser.department : 'Placement Officer'}">Placement Officer</span>
+            </div>
+            <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: #64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+            <li class="px-3 py-2 border-bottom mb-1">
+              <div class="fw-bold small" th:text="${currentUser != null ? currentUser.name : 'TPO Officer'}">TPO Officer</div>
+              <div class="text-muted" style="font-size: 0.75rem;" th:text="${currentUser != null ? currentUser.email : ''}">tpo@campus.edu</div>
+              <span class="badge bg-warning-subtle text-warning mt-1" style="font-size: 0.7rem;">TPO OFFICER</span>
+            </li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#scheduleDriveModal"><i class="bi bi-calendar-plus me-2"></i>Schedule Drive</a></li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#studentsDirectoryModal"><i class="bi bi-person-lines-fill me-2"></i>Student Directory</a></li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#reportsModal"><i class="bi bi-download me-2"></i>Export Placement Reports</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- ALERT MESSAGES -->
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- GREETING -->
+    <section class="greeting-section">
+      <div>
+        <h1 class="greeting-title">TPO Dashboard</h1>
+        <p class="greeting-subtitle">Placement Administration & Campus Drives</p>
+      </div>
+      <div>
+        <button class="btn btn-warning text-white rounded-pill px-4 py-2 fw-bold" style="background: #F97316; border: none;" data-bs-toggle="modal" data-bs-target="#scheduleDriveModal">
+          <i class="bi bi-plus-lg me-1"></i> Schedule Placement Drive
+        </button>
+      </div>
+    </section>
+
+    <!-- STAT CARDS (Image 4) -->
+    <section class="stat-cards-grid">
+      <!-- 1. Registered Students -->
+      <div class="stat-card" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#studentsDirectoryModal" title="View Students Directory">
+        <div class="stat-icon" style="background: #FFF7ED; color: #F97316;">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Registered Students</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${registeredStudents}">450</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +6.4%</div>
+        </div>
+      </div>
+
+      <!-- 2. Companies -->
+      <div class="stat-card" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#companiesDirectoryModal" title="View Companies Directory">
+        <div class="stat-icon" style="background: #FFF7ED; color: #EA580C;">
+          <i class="bi bi-buildings-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Companies</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${companiesCount}">32</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +10.3%</div>
+        </div>
+      </div>
+
+      <!-- 3. Placement Rate -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ECFDF5; color: #10B981;">
+          <i class="bi bi-bar-chart-line-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Placement Rate</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${placementRate} + '%'">78%</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +4.8 pp</div>
+        </div>
+      </div>
+
+      <!-- 4. Offers -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #FFF7ED; color: #C2410C;">
+          <i class="bi bi-briefcase-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Offers</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${offersCount}">260</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +8.3%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDDLE ROW: Monthly Placements Chart + Placement Overview Donut -->
+    <div class="row g-4 mb-4" id="monthly-placements">
+      <div class="col-lg-7">
+        <div class="content-card h-100">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title"><i class="bi bi-bar-chart-fill text-warning me-2"></i>Monthly Placements</h2>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" data-bs-toggle="modal" data-bs-target="#reportsModal">
+              <i class="bi bi-download me-1"></i> Export
+            </button>
+          </div>
+          <div style="height: 240px;">
+            <canvas id="monthlyPlacementsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="content-card h-100">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title"><i class="bi bi-pie-chart-fill text-warning me-2"></i>Placement Overview</h2>
+            </div>
+          </div>
+          <div class="d-flex align-items-center justify-content-around">
+            <div style="width: 170px; height: 170px; position: relative;">
+              <canvas id="placementDonutChart"></canvas>
+            </div>
+            <div class="small">
+              <div class="d-flex align-items-center gap-2 mb-2"><span class="badge rounded-circle p-1" style="background: #F97316;">&nbsp;</span> Placed (78%)</div>
+              <div class="d-flex align-items-center gap-2 mb-2"><span class="badge rounded-circle p-1" style="background: #FDBA74;">&nbsp;</span> In Process (14%)</div>
+              <div class="d-flex align-items-center gap-2"><span class="badge rounded-circle p-1" style="background: #FED7AA;">&nbsp;</span> Not Placed (8%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOWER ROW: Upcoming Placement Drives + Pending Job Approvals -->
+    <div class="row g-4 mb-4">
+      <!-- Upcoming Placement Drives -->
+      <div class="col-lg-7" id="upcoming-drives">
+        <div class="content-card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title"><i class="bi bi-calendar-event me-2"></i>Upcoming Placement Drives</h2>
+            </div>
+            <button class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1 fw-bold text-dark" style="font-size: 0.8rem;" data-bs-toggle="modal" data-bs-target="#scheduleDriveModal">
+              + Schedule Drive
+            </button>
+          </div>
+
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Date</th>
+                <th>Mode</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="text-primary">Infosys</strong></td>
+                <td>Software Engineer</td>
+                <td>Jul 12, 2025</td>
+                <td>On-campus</td>
+                <td><span class="status-pill status-applied">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td><strong class="text-danger">TCS</strong></td>
+                <td>Graduate Trainee</td>
+                <td>Jul 18, 2025</td>
+                <td>On-campus</td>
+                <td><span class="status-pill status-applied">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color: #A100FF;">Accenture</strong></td>
+                <td>Associate Developer</td>
+                <td>Jul 22, 2025</td>
+                <td>Virtual</td>
+                <td><span class="status-pill status-applied">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td><strong style="color: #FF9900;">Amazon</strong></td>
+                <td>SDE Intern</td>
+                <td>Jul 28, 2025</td>
+                <td>On-campus</td>
+                <td><span class="status-pill status-applied">Upcoming</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pending Job Approvals -->
+      <div class="col-lg-5" id="pending-approvals">
+        <div class="content-card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title"><i class="bi bi-file-earmark-text me-2"></i>Pending Job Approvals</h2>
+            </div>
+            <a href="javascript:void(0)" class="card-action-link" data-bs-toggle="modal" data-bs-target="#allApprovalsModal">View All</a>
+          </div>
+
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Package</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Wipro</b></td>
+                <td>Project Engineer</td>
+                <td>₹ 5.0 LPA</td>
+                <td>
+                  <form th:action="@{/approvals/101/action}" method="post" class="d-inline">
+                    <input type="hidden" name="action" value="Approve">
+                    <input type="hidden" name="redirect" value="/tpo">
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0" style="font-size: 0.75rem;">Review</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td><b>HCL</b></td>
+                <td>Software Trainee</td>
+                <td>₹ 4.5 LPA</td>
+                <td>
+                  <form th:action="@{/approvals/102/action}" method="post" class="d-inline">
+                    <input type="hidden" name="action" value="Approve">
+                    <input type="hidden" name="redirect" value="/tpo">
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0" style="font-size: 0.75rem;">Review</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Cognizant</b></td>
+                <td>Programmer Analyst</td>
+                <td>₹ 6.0 LPA</td>
+                <td>
+                  <form th:action="@{/approvals/103/action}" method="post" class="d-inline">
+                    <input type="hidden" name="action" value="Approve">
+                    <input type="hidden" name="redirect" value="/tpo">
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0" style="font-size: 0.75rem;">Review</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Deloitte</b></td>
+                <td>Analyst</td>
+                <td>₹ 6.5 LPA</td>
+                <td>
+                  <form th:action="@{/approvals/104/action}" method="post" class="d-inline">
+                    <input type="hidden" name="action" value="Approve">
+                    <input type="hidden" name="redirect" value="/tpo">
+                    <button class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0" style="font-size: 0.75rem;">Review</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CARD: Company Verification Status -->
+    <div class="content-card">
+      <div class="card-header-flex">
+        <div>
+          <h2 class="card-title"><i class="bi bi-shield-check text-success me-2"></i>Company Verification Status</h2>
+        </div>
+        <a href="javascript:void(0)" class="card-action-link" data-bs-toggle="modal" data-bs-target="#companiesDirectoryModal">View All</a>
+      </div>
+
+      <div class="d-flex justify-content-around text-center py-2">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle p-2 bg-success-subtle text-success"><i class="bi bi-check-lg fs-4"></i></div>
+          <div class="text-start">
+            <div class="text-muted small">Verified</div>
+            <div class="fs-4 fw-bold">28</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle p-2 bg-warning-subtle text-warning"><i class="bi bi-clock-history fs-4"></i></div>
+          <div class="text-start">
+            <div class="text-muted small">Under Review</div>
+            <div class="fs-4 fw-bold">3</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle p-2 bg-danger-subtle text-danger"><i class="bi bi-x-lg fs-4"></i></div>
+          <div class="text-start">
+            <div class="text-muted small">Rejected</div>
+            <div class="fs-4 fw-bold">1</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle p-2 bg-light text-primary"><i class="bi bi-buildings fs-4"></i></div>
+          <div class="text-start">
+            <div class="text-muted small">Total Companies</div>
+            <div class="fs-4 fw-bold">32</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- SCHEDULE DRIVE MODAL -->
+<div class="modal fade" id="scheduleDriveModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus text-warning me-2"></i>Schedule Campus Drive</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form th:action="@{/drives/new}" method="post">
+        <div class="modal-body py-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Company Name *</label>
+            <input class="form-control rounded-3" name="company" placeholder="e.g. Oracle" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Role / Position *</label>
+            <input class="form-control rounded-3" name="role" placeholder="e.g. Associate Software Engineer" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold small text-muted">Drive Date *</label>
+              <input class="form-control rounded-3" type="date" name="date" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small text-muted">Mode *</label>
+              <select class="form-select rounded-3" name="mode">
+                <option value="On-campus">On-campus</option>
+                <option value="Virtual">Virtual</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Eligible Branches</label>
+            <input class="form-control rounded-3" name="branches" placeholder="e.g. CSE, IT, ECE">
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-warning text-white rounded-pill px-4" style="background: #F97316; border: none;">Save & Announce</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENTS DIRECTORY MODAL -->
+<div class="modal fade" id="studentsDirectoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-people-fill text-warning me-2"></i>Registered Students Directory</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr class="text-muted small">
+                <th>Name</th>
+                <th>Email</th>
+                <th>Branch / Year</th>
+                <th>CGPA</th>
+                <th>Skills</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="s : ${studentsList}">
+                <td><strong th:text="${s.name}">Ananya Sharma</strong></td>
+                <td class="text-muted small" th:text="${s.email}">ananya@campus.edu</td>
+                <td th:text="${s.department != null ? s.department : 'CSE · 2027'}">CSE · 2027</td>
+                <td><span class="badge bg-success-subtle text-success" th:text="${s.cgpa != null ? s.cgpa : '8.8'}">8.8</span></td>
+                <td class="small text-muted" th:text="${s.skills != null ? s.skills : 'Java, SQL, DSA'}">Java, SQL</td>
+              </tr>
+              <tr th:if="${studentsList == null || studentsList.isEmpty()}">
+                <td><strong>Ananya Sharma</strong></td>
+                <td class="text-muted small">student@campus.edu</td>
+                <td>CSE · 2027</td>
+                <td><span class="badge bg-success-subtle text-success">8.8</span></td>
+                <td class="small text-muted">Java, SQL, React, DSA</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPANIES DIRECTORY MODAL -->
+<div class="modal fade" id="companiesDirectoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-buildings-fill text-warning me-2"></i>Partner Companies (32 Total)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+            <div><strong>Infosys Limited</strong><div class="text-muted small">Tier 1 Partner · Bangalore, Hyderabad</div></div>
+            <span class="badge bg-success rounded-pill px-3 py-1">Verified</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+            <div><strong>Tata Consultancy Services (TCS)</strong><div class="text-muted small">Tier 1 Partner · Nationwide</div></div>
+            <span class="badge bg-success rounded-pill px-3 py-1">Verified</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+            <div><strong>Accenture Solutions</strong><div class="text-muted small">Tier 1 Partner · Pune, Gurgaon</div></div>
+            <span class="badge bg-success rounded-pill px-3 py-1">Verified</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+            <div><strong>Amazon Web Services (AWS)</strong><div class="text-muted small">Cloud Partner · Chennai, Hyderabad</div></div>
+            <span class="badge bg-success rounded-pill px-3 py-1">Verified</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between align-items-center py-2">
+            <div><strong>Capgemini Technology</strong><div class="text-muted small">Consulting Partner · Mumbai</div></div>
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-1">Under Review</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REPORTS & ANALYTICS MODAL -->
+<div class="modal fade" id="reportsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-bar-graph-fill text-warning me-2"></i>Campus Placement Reports</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <p class="text-muted small">Export full statistical breakdown of student eligibility, company offers, package distribution, and department metrics.</p>
+        <div class="d-grid gap-2">
+          <button class="btn btn-outline-warning text-dark rounded-pill py-2 text-start px-3" onclick="alert('Placement Summary Report generated and downloaded (PDF).')">
+            <i class="bi bi-file-pdf me-2 text-danger"></i> Annual Placement Summary 2024-25 (PDF)
+          </button>
+          <button class="btn btn-outline-success rounded-pill py-2 text-start px-3" onclick="alert('Student Offers data exported to CSV.')">
+            <i class="bi bi-file-excel me-2 text-success"></i> Offers by Department & Company (CSV)
+          </button>
+          <button class="btn btn-outline-primary rounded-pill py-2 text-start px-3" onclick="alert('Drive Schedule exported to Calendar ICS.')">
+            <i class="bi bi-calendar2-range me-2 text-primary"></i> Complete Drive Schedule (Calendar ICS)
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div class="modal fade" id="tpoNotificationsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-bell-fill text-warning me-2"></i>TPO Notifications</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-warning-subtle text-warning"><i class="bi bi-clock-history"></i></div>
+            <div>
+              <div class="fw-bold small">7 Pending Job Openings</div>
+              <div class="text-muted small">Wipro, HCL, and Deloitte posted openings awaiting TPO verification.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">30 mins ago</div>
+            </div>
+          </div>
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-success-subtle text-success"><i class="bi bi-check2-circle"></i></div>
+            <div>
+              <div class="fw-bold small">Infosys Placement Drive Ready</div>
+              <div class="text-muted small">Student hall tickets and room allocation confirmed for 12 July 2025.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">2 hours ago</div>
+            </div>
+          </div>
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-info-subtle text-info"><i class="bi bi-graph-up-arrow"></i></div>
+            <div>
+              <div class="fw-bold small">Placement Milestone Reached</div>
+              <div class="text-muted small">Campus placement rate crossed 78% with 260 total job offers disbursed.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">1 day ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Monthly Placements Bar Chart
+  new Chart(document.getElementById('monthlyPlacementsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      datasets: [{
+        label: 'Placed Students',
+        data: [45, 70, 60, 85, 95, 78],
+        backgroundColor: '#F97316',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  // Placement Overview Donut Chart
+  new Chart(document.getElementById('placementDonutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Placed', 'In Process', 'Not Placed'],
+      datasets: [{
+        data: [78, 14, 8],
+        backgroundColor: ['#F97316', '#FDBA74', '#FED7AA'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      cutout: '72%'
+    }
+  });
+</script>
+</body>
+</html>

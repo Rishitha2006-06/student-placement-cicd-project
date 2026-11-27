@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Platform Reports</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="theme-admin">
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/admin" class="sidebar-brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #7C3AED, #A855F7);"><i class="bi bi-mortarboard-fill"></i></div>
+      <span>CampusHire</span>
+    </a>
+
+    <div class="portal-badge" style="color: #C4B5FD; border-color: rgba(139, 92, 246, 0.3); background: rgba(139, 92, 246, 0.1);">
+      <i class="bi bi-shield-check"></i> Admin Portal
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a href="/admin"><i class="bi bi-house-door"></i> Dashboard</a></li>
+      <li><a href="/admin/users"><i class="bi bi-people"></i> User Management</a></li>
+      <li><a href="/admin/approvals"><i class="bi bi-check2-circle"></i> Approvals <span class="badge-pill">7</span></a></li>
+      <li><a href="/admin/reports" class="active" style="background: #7C3AED;"><i class="bi bi-bar-chart-fill"></i> Platform Reports</a></li>
+      <li><a href="/admin/roles"><i class="bi bi-layers"></i> Roles & Permissions</a></li>
+      <li><a href="/admin/settings"><i class="bi bi-gear"></i> Settings</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="bi bi-shield-lock" style="font-size: 3rem;"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="top-navbar">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill px-3 py-2 text-white" style="background: #7C3AED; font-size: 0.8rem; font-weight: 600;">
+          <i class="bi bi-file-earmark-bar-graph me-1"></i> Audit & Reports
+        </span>
+      </div>
+
+      <div class="top-nav-actions">
+        <div class="dropdown">
+          <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <div class="user-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="background: #7C3AED;"
+                 th:text="${currentUser != null ? #strings.substring(currentUser.name, 0, 1) : 'A'}">A</div>
+            <div class="user-info">
+              <span class="user-name" th:text="${currentUser != null ? currentUser.name : 'Admin'}">Admin</span>
+              <span class="user-sub">Superuser</span>
+            </div>
+            <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: #64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+            <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <section class="greeting-section">
+      <div>
+        <h1 class="greeting-title">Platform Audit & Analytics Reports</h1>
+        <p class="greeting-subtitle">Inspect user activity logs, server performance metrics, and governance compliance.</p>
+      </div>
+    </section>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="content-card h-100">
+          <div class="rounded-circle p-3 bg-purple-subtle text-purple d-inline-block mb-3"><i class="bi bi-file-earmark-code fs-3"></i></div>
+          <h4 class="fw-bold mb-2">User Access Audit Trail</h4>
+          <p class="text-muted small mb-4">Complete timestamped record of user logins, role switches, and permission changes.</p>
+          <button class="btn btn-outline-primary rounded-pill w-100" onclick="alert('User Access Audit Trail exported to CSV.')">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="content-card h-100">
+          <div class="rounded-circle p-3 bg-success-subtle text-success d-inline-block mb-3"><i class="bi bi-graph-up-arrow fs-3"></i></div>
+          <h4 class="fw-bold mb-2">Campus KPI Summary</h4>
+          <p class="text-muted small mb-4">Summary statistics of student applications, recruitment cycles, and conversion rates.</p>
+          <button class="btn btn-outline-success rounded-pill w-100" onclick="alert('Campus KPI Summary exported to Excel.')">Export Excel</button>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="content-card h-100">
+          <div class="rounded-circle p-3 bg-danger-subtle text-danger d-inline-block mb-3"><i class="bi bi-shield-check fs-3"></i></div>
+          <h4 class="fw-bold mb-2">Security Compliance Log</h4>
+          <p class="text-muted small mb-4">Verification logs of RBAC checks, rejected requests, and failed authentication attempts.</p>
+          <button class="btn btn-outline-danger rounded-pill w-100" onclick="alert('Security Compliance Log downloaded (PDF).')">Download PDF</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

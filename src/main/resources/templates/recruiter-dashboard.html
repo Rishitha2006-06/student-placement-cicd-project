@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Recruiter Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="theme-recruiter">
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/recruiter" class="sidebar-brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #10B981, #059669);"><i class="bi bi-mortarboard-fill"></i></div>
+      <span>CampusHire</span>
+    </a>
+
+    <div class="portal-badge" style="color: #A7F3D0; border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.1);">
+      <i class="bi bi-briefcase"></i> Recruiter Portal
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a href="/recruiter" class="active" style="background: #10B981;"><i class="bi bi-grid-fill"></i> Dashboard</a></li>
+      <li><a href="/recruiter/post-job"><i class="bi bi-plus-square"></i> Post Job</a></li>
+      <li><a href="/recruiter/manage-jobs"><i class="bi bi-card-checklist"></i> Manage Jobs</a></li>
+      <li><a href="/recruiter/applicants"><i class="bi bi-people"></i> Applicants</a></li>
+      <li><a href="/recruiter/interviews"><i class="bi bi-calendar-event"></i> Interviews</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="bi bi-building-check" style="font-size: 3rem;"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOP NAVBAR -->
+    <header class="top-navbar">
+      <div class="search-bar">
+        <i class="bi bi-search"></i>
+        <input type="text" id="recruiterSearchInput" placeholder="Search candidates, jobs, or skills..." onkeyup="filterRecruiterContent()">
+      </div>
+
+      <div class="top-nav-actions">
+        <!-- Notification button -->
+        <button class="icon-btn" title="Notifications" data-bs-toggle="modal" data-bs-target="#recruiterNotificationsModal">
+          <i class="bi bi-bell"></i>
+          <span class="notify-dot"></span>
+        </button>
+
+        <!-- User Profile Dropdown -->
+        <div class="dropdown">
+          <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <div class="user-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="background: #10B981;"
+                 th:text="${currentUser != null ? #strings.substring(currentUser.name, 0, 1) : 'R'}">R</div>
+            <div class="user-info">
+              <span class="user-name" th:text="${currentUser != null ? currentUser.name : 'Recruiter'}">Recruiter</span>
+              <span class="user-sub" th:text="${currentUser != null && currentUser.department != null && !currentUser.department.isEmpty() ? currentUser.department : 'Talent Acquisition'}">Talent Acquisition</span>
+            </div>
+            <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: #64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+            <li class="px-3 py-2 border-bottom mb-1">
+              <div class="fw-bold small" th:text="${currentUser != null ? currentUser.name : 'Recruiter User'}">Recruiter User</div>
+              <div class="text-muted" style="font-size: 0.75rem;" th:text="${currentUser != null ? currentUser.email : ''}">recruiter@tech.com</div>
+              <span class="badge bg-success-subtle text-success mt-1" style="font-size: 0.7rem;">RECRUITER</span>
+            </li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#postJobModal"><i class="bi bi-plus-circle me-2"></i>Post New Job</a></li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="/applications"><i class="bi bi-people me-2"></i>Review Applicants</a></li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#interviewsModal"><i class="bi bi-calendar-check me-2"></i>Interviews Schedule</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- ALERT MESSAGES -->
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- GREETING -->
+    <section class="greeting-section">
+      <div>
+        <h1 class="greeting-title" th:text="'Welcome back, ' + (${currentUser != null ? currentUser.name : 'Recruiter'}) + '!'">Welcome back, Recruiter!</h1>
+        <p class="greeting-subtitle">Here's your hiring overview on CampusHire.</p>
+      </div>
+      <div>
+        <button class="btn btn-success rounded-pill px-4 py-2 fw-bold" style="background: #10B981; border: none;" data-bs-toggle="modal" data-bs-target="#postJobModal">
+          <i class="bi bi-plus-lg me-1"></i> Post a New Job
+        </button>
+      </div>
+    </section>
+
+    <!-- STAT CARDS (Image 3) -->
+    <section class="stat-cards-grid">
+      <!-- 1. Jobs Posted -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ECFDF5; color: #10B981;">
+          <i class="bi bi-briefcase"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Jobs Posted</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${jobsPosted}">12</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +20%</div>
+        </div>
+      </div>
+
+      <!-- 2. Applicants -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ECFDF5; color: #059669;">
+          <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Applicants</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${totalApplicants}">486</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +32%</div>
+        </div>
+      </div>
+
+      <!-- 3. Shortlisted -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ECFDF5; color: #10B981;">
+          <i class="bi bi-person-check"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Shortlisted</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${shortlistedCount}">94</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +18%</div>
+        </div>
+      </div>
+
+      <!-- 4. Interviews -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ECFDF5; color: #047857;">
+          <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Interviews</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${interviewsCount}">37</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +27%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDDLE ROW: Active Job Postings + Candidate Pipeline -->
+    <div class="row g-4 mb-4" id="manage-jobs">
+      <!-- Active Job Postings -->
+      <div class="col-lg-8">
+        <div class="content-card h-100">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Active Job Postings</h2>
+            </div>
+            <button class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-bold" data-bs-toggle="modal" data-bs-target="#postJobModal">
+              <i class="bi bi-plus-lg me-1"></i> Add Opening
+            </button>
+          </div>
+
+          <table class="custom-table" id="recruiterJobsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Role</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="job, iter : ${jobs}">
+                <td class="text-muted" th:text="${iter.count}">1</td>
+                <td><strong th:text="${job.title}">Software Engineer</strong></td>
+                <td>
+                  <span class="badge rounded-pill px-2 py-1 text-white"
+                        th:style="'background: ' + (${#strings.containsIgnoreCase(job.company, 'Infosys')} ? '#007CC3' :
+                                   (${#strings.containsIgnoreCase(job.company, 'TCS')} ? '#E21A4B' :
+                                   (${#strings.containsIgnoreCase(job.company, 'Accenture')} ? '#A100FF' : '#10B981')))"
+                        th:text="${job.company}">Infosys</span>
+                </td>
+                <td th:text="${job.location}">Hyderabad</td>
+                <td>
+                  <span class="status-pill status-shortlisted" th:text="${job.status != null ? job.status : 'Open'}">Open</span>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-1">
+                    <a href="/applications" class="btn btn-sm btn-outline-success rounded-pill px-2 py-0" style="font-size: 0.78rem;" title="View applicants for this position">
+                      Applicants
+                    </a>
+                    <form th:action="@{/jobs/{id}/delete(id=${job.id})}" method="post" onsubmit="return confirm('Delete this job posting?');">
+                      <button type="submit" class="btn btn-sm btn-link text-danger p-0 ms-1" title="Delete job">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Candidate Pipeline Donut Chart -->
+      <div class="col-lg-4">
+        <div class="content-card h-100">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Candidate Pipeline</h2>
+            </div>
+          </div>
+
+          <div style="height: 180px; position: relative;">
+            <canvas id="pipelineChart"></canvas>
+          </div>
+
+          <div class="mt-3 small">
+            <div class="d-flex justify-content-between mb-1">
+              <span><i class="bi bi-circle-fill text-success me-1"></i> Applied</span>
+              <b>486 (100%)</b>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span><i class="bi bi-circle-fill text-info me-1"></i> Shortlisted</span>
+              <b>94 (19.3%)</b>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span><i class="bi bi-circle-fill text-warning me-1"></i> Interview</span>
+              <b>37 (7.6%)</b>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span><i class="bi bi-circle-fill text-primary me-1"></i> Selected</span>
+              <b>18 (3.7%)</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: Hiring Trend + Recent Applicants -->
+    <div class="row g-4">
+      <!-- Hiring Trend Chart -->
+      <div class="col-lg-7">
+        <div class="content-card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Hiring Trend</h2>
+            </div>
+          </div>
+          <div style="height: 220px;">
+            <canvas id="hiringTrendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Applicants List -->
+      <div class="col-lg-5">
+        <div class="content-card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Recent Applicants</h2>
+            </div>
+            <a href="/applications" class="card-action-link">View All →</a>
+          </div>
+
+          <div class="d-flex flex-column gap-3" id="recruiterApplicantsList">
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border applicant-card" th:each="app : ${recentApplicants}">
+              <div class="d-flex align-items-center gap-2">
+                <div class="user-avatar d-flex align-items-center justify-content-center text-white fw-bold small" style="background: #10B981;">
+                  <span th:text="${#strings.substring(app.studentName, 0, 2)}">AS</span>
+                </div>
+                <div>
+                  <div class="fw-bold small candidate-name" th:text="${app.studentName}">Ananya Sharma</div>
+                  <div class="text-muted candidate-job" style="font-size: 0.75rem;" th:text="${app.job.title} + ' · ' + ${app.job.company}">Software Engineer</div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="status-pill"
+                      th:classappend="'status-' + ${#strings.toLowerCase(app.status)}"
+                      th:text="${app.status}">Shortlisted</span>
+                <a href="/applications" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0" style="font-size: 0.75rem;">View</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- POST JOB MODAL -->
+<div class="modal fade" id="postJobModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-briefcase-fill text-success me-2"></i>Post New Job Opening</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form th:action="@{/jobs}" method="post">
+        <div class="modal-body py-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-muted">Job Title *</label>
+              <input class="form-control rounded-3" name="title" placeholder="e.g. Cloud Engineer" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-muted">Company Name *</label>
+              <input class="form-control rounded-3" name="company" placeholder="e.g. Microsoft / Tech Corp" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-muted">Location</label>
+              <input class="form-control rounded-3" name="location" placeholder="e.g. Bangalore, Karnataka">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-muted">Employment Type</label>
+              <select class="form-select rounded-3" name="jobType">
+                <option value="Full-time">Full-time</option>
+                <option value="Internship">Internship</option>
+                <option value="Part-time">Part-time</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-muted">Package / CTC</label>
+              <input class="form-control rounded-3" name="packageLpa" placeholder="e.g. ₹ 8.5 LPA">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold small text-muted">CGPA Requirement</label>
+              <input class="form-control rounded-3" name="cgpaRequired" placeholder="e.g. CGPA ≥ 7.5">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold small text-muted">Required Skills (Comma separated)</label>
+              <input class="form-control rounded-3" name="skills" placeholder="e.g. Java, AWS, Docker, Kubernetes">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold small text-muted">Eligibility & Description</label>
+              <textarea class="form-control rounded-3" name="eligibility" rows="2" placeholder="Eligibility criteria and role responsibilities..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success rounded-pill px-4" style="background: #10B981; border: none;">Publish Opening</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- INTERVIEWS SCHEDULE MODAL -->
+<div class="modal fade" id="interviewsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-calendar-check-fill text-success me-2"></i>Scheduled Interviews</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr class="text-muted small">
+                <th>Candidate</th>
+                <th>Role</th>
+                <th>Date & Time</th>
+                <th>Mode</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Rahul Kumar</strong><div class="text-muted small">rahul.cse@campus.edu</div></td>
+                <td>Software Engineer</td>
+                <td>Tomorrow, 10:30 AM</td>
+                <td><span class="badge bg-primary-subtle text-primary">Google Meet</span></td>
+                <td><a href="/applications" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1">Join / Review</a></td>
+              </tr>
+              <tr>
+                <td><strong>Sneha Reddy</strong><div class="text-muted small">sneha.it@campus.edu</div></td>
+                <td>Associate Developer</td>
+                <td>24 Jan 2025, 02:00 PM</td>
+                <td><span class="badge bg-primary-subtle text-primary">Teams</span></td>
+                <td><a href="/applications" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1">Join / Review</a></td>
+              </tr>
+              <tr>
+                <td><strong>Ananya Sharma</strong><div class="text-muted small">ananya.cse@campus.edu</div></td>
+                <td>Software Engineer</td>
+                <td>25 Jan 2025, 11:00 AM</td>
+                <td><span class="badge bg-success-subtle text-success">Campus Interview Room 3</span></td>
+                <td><a href="/applications" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1">Join / Review</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div class="modal fade" id="recruiterNotificationsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-bell-fill text-warning me-2"></i>Recruiter Notifications</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-success-subtle text-success"><i class="bi bi-file-earmark-person"></i></div>
+            <div>
+              <div class="fw-bold small">New Application Received</div>
+              <div class="text-muted small">Ananya Sharma submitted application for Software Engineer position.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">15 mins ago</div>
+            </div>
+          </div>
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-info-subtle text-info"><i class="bi bi-calendar2-check"></i></div>
+            <div>
+              <div class="fw-bold small">Interview Confirmed</div>
+              <div class="text-muted small">Candidate Rahul Kumar accepted technical interview slot for tomorrow 10:30 AM.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">1 hour ago</div>
+            </div>
+          </div>
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-warning-subtle text-warning"><i class="bi bi-check2-all"></i></div>
+            <div>
+              <div class="fw-bold small">Job Approved by TPO</div>
+              <div class="text-muted small">TPO Office approved your Graduate Trainee posting for campus students.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">5 hours ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Instant search filter function
+  function filterRecruiterContent() {
+    const q = document.getElementById('recruiterSearchInput').value.toLowerCase();
+    // Filter table
+    const rows = document.querySelectorAll('#recruiterJobsTable tbody tr');
+    rows.forEach(r => {
+      r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+    // Filter applicants
+    const apps = document.querySelectorAll('#recruiterApplicantsList .applicant-card');
+    apps.forEach(a => {
+      a.style.display = a.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  // Candidate Pipeline Donut
+  new Chart(document.getElementById('pipelineChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Applied', 'Shortlisted', 'Interview', 'Selected'],
+      datasets: [{
+        data: [486, 94, 37, 18],
+        backgroundColor: ['#10B981', '#34D399', '#6EE7B7', '#A7F3D0'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      cutout: '72%'
+    }
+  });
+
+  // Hiring Trend Line Chart
+  new Chart(document.getElementById('hiringTrendChart'), {
+    type: 'line',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      datasets: [{
+        label: 'Hired Candidates',
+        data: [45, 70, 95, 120, 150, 185],
+        borderColor: '#10B981',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        tension: 0.3,
+        fill: true,
+        pointBackgroundColor: '#10B981'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+</script>
+</body>
+</html>

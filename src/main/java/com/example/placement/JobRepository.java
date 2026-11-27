@@ -1,3 +1,9 @@
 package com.example.placement;
+
 import org.springframework.data.jpa.repository.JpaRepository;
-public interface JobRepository extends JpaRepository<Job,Long> {}
+import java.util.List;
+
+public interface JobRepository extends JpaRepository<Job, Long> {
+    long countByStatus(String status);
+    List<Job> findTop5ByOrderByIdDesc();
+}

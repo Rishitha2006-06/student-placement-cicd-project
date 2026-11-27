@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Post a Job</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="theme-recruiter">
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/recruiter" class="sidebar-brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #10B981, #059669);"><i class="bi bi-mortarboard-fill"></i></div>
+      <span>CampusHire</span>
+    </a>
+
+    <div class="portal-badge" style="color: #A7F3D0; border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.1);">
+      <i class="bi bi-briefcase"></i> Recruiter Portal
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a href="/recruiter"><i class="bi bi-grid-fill"></i> Dashboard</a></li>
+      <li><a href="/recruiter/post-job" class="active" style="background: #10B981;"><i class="bi bi-plus-square-fill"></i> Post Job</a></li>
+      <li><a href="/recruiter/manage-jobs"><i class="bi bi-card-checklist"></i> Manage Jobs</a></li>
+      <li><a href="/recruiter/applicants"><i class="bi bi-people"></i> Applicants</a></li>
+      <li><a href="/recruiter/interviews"><i class="bi bi-calendar-event"></i> Interviews</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="bi bi-building-add" style="font-size: 3rem;"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="top-navbar">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill px-3 py-2 text-white" style="background: #10B981; font-size: 0.8rem; font-weight: 600;">
+          <i class="bi bi-plus-circle me-1"></i> Job Creator
+        </span>
+      </div>
+
+      <div class="top-nav-actions">
+        <div class="dropdown">
+          <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <div class="user-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="background: #10B981;"
+                 th:text="${currentUser != null ? #strings.substring(currentUser.name, 0, 1) : 'R'}">R</div>
+            <div class="user-info">
+              <span class="user-name" th:text="${currentUser != null ? currentUser.name : 'Recruiter'}">Recruiter</span>
+              <span class="user-sub" th:text="${currentUser != null && currentUser.department != null && !currentUser.department.isEmpty() ? currentUser.department : 'Talent Acquisition'}">Talent Acquisition</span>
+            </div>
+            <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: #64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+            <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <section class="greeting-section">
+      <div>
+        <h1 class="greeting-title">Publish New Job Opening</h1>
+        <p class="greeting-subtitle">Create and announce a new campus placement drive opportunity for eligible students.</p>
+      </div>
+    </section>
+
+    <div class="content-card mx-auto" style="max-width: 820px;">
+      <form th:action="@{/jobs}" method="post">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-muted">Job Title *</label>
+            <input class="form-control rounded-3" name="title" placeholder="e.g. Associate Software Engineer" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-muted">Company Name *</label>
+            <input class="form-control rounded-3" name="company" placeholder="e.g. Microsoft / TCS / Google" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-muted">Location</label>
+            <input class="form-control rounded-3" name="location" placeholder="e.g. Bangalore / Hyderabad / Pune">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-muted">Job Type</label>
+            <select class="form-select rounded-3" name="jobType">
+              <option value="Full-time">Full-time</option>
+              <option value="Internship">Internship</option>
+              <option value="Part-time">Part-time</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-muted">CTC / Annual Package</label>
+            <input class="form-control rounded-3" name="packageLpa" placeholder="e.g. ₹ 8.5 LPA">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-muted">Minimum CGPA Required</label>
+            <input class="form-control rounded-3" name="cgpaRequired" placeholder="e.g. CGPA ≥ 7.5">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-bold small text-muted">Key Technical Skills (Comma separated)</label>
+            <input class="form-control rounded-3" name="skills" placeholder="e.g. Java, Spring Boot, MySQL, Docker">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-bold small text-muted">Eligibility Criteria & Description</label>
+            <textarea class="form-control rounded-3" name="eligibility" rows="3" placeholder="Graduating batch requirements, allowed branches, interview rounds description..."></textarea>
+          </div>
+          <div class="col-12 pt-3">
+            <button type="submit" class="btn btn-success rounded-pill px-5 py-2 fw-bold w-100" style="background: #10B981; border: none;">
+              <i class="bi bi-send-fill me-2"></i> Publish Job Opening
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

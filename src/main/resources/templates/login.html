@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Sign In</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0F172A;
+      padding: 30px 15px;
+    }
+    .auth-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 980px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+      display: flex;
+    }
+    .auth-banner {
+      width: 45%;
+      background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4361EE 100%);
+      color: #FFFFFF;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .auth-form-side {
+      width: 55%;
+      padding: 48px 48px;
+      background: #FFFFFF;
+    }
+    .demo-pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      background: #F8FAFC;
+      color: #1E293B;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .demo-pill-btn:hover {
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+      color: #4361EE;
+      transform: translateY(-2px);
+    }
+    @media (max-width: 768px) {
+      .auth-card { flex-direction: column; }
+      .auth-banner { width: 100%; padding: 32px; }
+      .auth-form-side { width: 100%; padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-container">
+  <div class="auth-card">
+    <!-- LEFT BANNER -->
+    <div class="auth-banner">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+          <span class="fs-4 fw-bold">CampusHire</span>
+        </div>
+        <h2 class="fw-bold mb-3">Empowering Campus Placement Workflows.</h2>
+        <p class="text-white-50" style="font-size: 0.95rem; line-height: 1.6;">
+          An integrated platform connecting Students, Corporate Recruiters, Training & Placement Officers, and Campus Administrators in real time.
+        </p>
+      </div>
+
+      <div class="p-3 rounded-4" style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px);">
+        <div class="d-flex align-items-center gap-3">
+          <div class="fs-1 text-warning"><i class="bi bi-stars"></i></div>
+          <div class="small">
+            <div class="fw-bold text-white">Role-Based Experience</div>
+            <div class="text-white-50">Log in to view your tailored portal dashboard.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT FORM -->
+    <div class="auth-form-side">
+      <div class="mb-4">
+        <h3 class="fw-bold mb-1">Welcome back!</h3>
+        <p class="text-muted small">Please enter your credentials to access your portal</p>
+      </div>
+
+      <!-- ALERTS -->
+      <div th:if="${message}" class="alert alert-success alert-dismissible fade show rounded-3 small py-2" role="alert">
+        <i class="bi bi-check-circle-fill me-1"></i><span th:text="${message}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-3 small py-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form th:action="@{/login}" method="post">
+        <div class="mb-3">
+          <label class="form-label fw-bold small text-muted">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="bi bi-envelope text-muted"></i></span>
+            <input type="email" name="email" class="form-control bg-light border-start-0 rounded-end-3" placeholder="e.g. student@campus.edu" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <label class="form-label fw-bold small text-muted">Password</label>
+            <a href="javascript:void(0)" class="text-decoration-none small text-primary fw-semibold">Forgot?</a>
+          </div>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="bi bi-lock text-muted"></i></span>
+            <input type="password" name="password" class="form-control bg-light border-start-0 rounded-end-3" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold mt-2 shadow-sm" style="background: #4361EE; border: none;">
+          Sign In to Dashboard <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </form>
+
+      <!-- 1-CLICK DEMO LOGIN BUTTONS -->
+      <div class="mt-4 pt-3 border-top">
+        <div class="text-center text-muted fw-bold mb-3" style="font-size: 0.76rem; letter-spacing: 0.05em; text-transform: uppercase;">
+          Or Instant Demo Sign-In (1 Click)
+        </div>
+        <div class="row g-2">
+          <div class="col-6">
+            <a href="/demo-login/student" class="demo-pill-btn">
+              <span class="badge rounded-circle p-1 bg-primary text-white"><i class="bi bi-mortarboard"></i></span>
+              <span>Student Portal</span>
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="/demo-login/recruiter" class="demo-pill-btn">
+              <span class="badge rounded-circle p-1 bg-success text-white"><i class="bi bi-briefcase"></i></span>
+              <span>Recruiter Portal</span>
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="/demo-login/tpo" class="demo-pill-btn">
+              <span class="badge rounded-circle p-1 text-white" style="background: #F97316;"><i class="bi bi-people"></i></span>
+              <span>TPO Officer</span>
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="/demo-login/admin" class="demo-pill-btn">
+              <span class="badge rounded-circle p-1 text-white" style="background: #7C3AED;"><i class="bi bi-shield-lock"></i></span>
+              <span>Admin Portal</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <span class="text-muted small">Don't have an account? </span>
+        <a href="/register" class="text-primary fw-bold small text-decoration-none">Create an Account</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ services:
       MYSQL_USER: placement
       MYSQL_PASSWORD: placement123
       MYSQL_ROOT_PASSWORD: rootlocal123
+    # Mapped to host port 3307 to avoid conflicts with any local MySQL running on 3306
     ports: ["3307:3306"]
     volumes: [mysql_data:/var/lib/mysql]
     healthcheck:

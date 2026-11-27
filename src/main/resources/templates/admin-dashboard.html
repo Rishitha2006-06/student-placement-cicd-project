@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Platform Administration</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="theme-admin">
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/admin" class="sidebar-brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #7C3AED, #A855F7);"><i class="bi bi-mortarboard-fill"></i></div>
+      <span>CampusHire</span>
+    </a>
+
+    <div class="portal-badge" style="color: #C4B5FD; border-color: rgba(139, 92, 246, 0.3); background: rgba(139, 92, 246, 0.1);">
+      <i class="bi bi-shield-check"></i> Admin Portal
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a href="/admin" class="active"><i class="bi bi-house-door-fill"></i> Dashboard</a></li>
+      <li><a href="/admin/users"><i class="bi bi-people"></i> User Management</a></li>
+      <li><a href="/admin/approvals"><i class="bi bi-check2-circle"></i> Approvals <span class="badge-pill">7</span></a></li>
+      <li><a href="/admin/reports"><i class="bi bi-bar-chart"></i> Platform Reports</a></li>
+      <li><a href="/admin/roles"><i class="bi bi-layers"></i> Roles & Permissions</a></li>
+      <li><a href="/admin/settings"><i class="bi bi-gear"></i> Settings</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="bi bi-shield-lock" style="font-size: 3rem;"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOP NAVBAR -->
+    <header class="top-navbar">
+      <div class="search-bar">
+        <i class="bi bi-search"></i>
+        <input type="text" id="adminSearchInput" placeholder="Search users, companies, jobs..." onkeyup="filterAdminContent()">
+      </div>
+
+      <div class="top-nav-actions">
+        <!-- Notification button -->
+        <button class="icon-btn" title="Notifications" data-bs-toggle="modal" data-bs-target="#adminNotificationsModal">
+          <i class="bi bi-bell"></i>
+          <span class="notify-dot"></span>
+        </button>
+
+        <!-- User Profile Dropdown -->
+        <div class="dropdown">
+          <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <div class="user-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="background: #7C3AED;"
+                 th:text="${currentUser != null ? #strings.substring(currentUser.name, 0, 1) : 'A'}">A</div>
+            <div class="user-info">
+              <span class="user-name" th:text="${currentUser != null ? currentUser.name : 'Admin'}">Admin</span>
+              <span class="user-sub" th:text="${currentUser != null && currentUser.department != null && !currentUser.department.isEmpty() ? currentUser.department : 'Platform Admin'}">Platform Admin</span>
+            </div>
+            <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: #64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+            <li class="px-3 py-2 border-bottom mb-1">
+              <div class="fw-bold small" th:text="${currentUser != null ? currentUser.name : 'Administrator'}">Administrator</div>
+              <div class="text-muted" style="font-size: 0.75rem;" th:text="${currentUser != null ? currentUser.email : ''}">admin@campushire.edu</div>
+              <span class="badge bg-purple-subtle text-purple mt-1" style="font-size: 0.7rem; background: #F3E8FF; color: #7C3AED;">ADMIN</span>
+            </li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#userManagementModal"><i class="bi bi-people me-2"></i>User Management</a></li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#platformReportsModal"><i class="bi bi-graph-up me-2"></i>Platform Reports</a></li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="bi bi-gear me-2"></i>Settings</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- ALERT MESSAGES -->
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- GREETING -->
+    <section class="greeting-section">
+      <div>
+        <h1 class="greeting-title">Platform Administration</h1>
+        <p class="greeting-subtitle">Manage users, companies, approvals and platform configuration</p>
+      </div>
+    </section>
+
+    <!-- STAT CARDS (Image 2) -->
+    <section class="stat-cards-grid">
+      <!-- 1. Total Users -->
+      <div class="stat-card" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#userManagementModal" title="Manage Users">
+        <div class="stat-icon" style="background: #F3E8FF; color: #7C3AED;">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${totalUsers}">482</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +6.2% from last month</div>
+        </div>
+      </div>
+
+      <!-- 2. Companies -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #EEF2FF; color: #4F46E5;">
+          <i class="bi bi-buildings-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Companies</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${companiesCount}">32</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +14.3% from last month</div>
+        </div>
+      </div>
+
+      <!-- 3. Jobs -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #E0E7FF; color: #6366F1;">
+          <i class="bi bi-briefcase-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Jobs</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${jobsCount}">56</span>
+          </div>
+          <div class="stat-delta delta-up mt-1 d-inline-block">↑ +8.1% from last month</div>
+        </div>
+      </div>
+
+      <!-- 4. Pending Approval -->
+      <div class="stat-card" style="cursor: pointer;" onclick="document.getElementById('approval-queue').scrollIntoView({behavior: 'smooth'})">
+        <div class="stat-icon" style="background: #EDE9FE; color: #8B5CF6;">
+          <i class="bi bi-clock-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Pending Approval</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${pendingApprovals}">7</span>
+          </div>
+          <div class="stat-delta delta-down mt-1 d-inline-block">↓ -22.2% from last month</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDDLE ROW: System Activity + Approval Queue -->
+    <div class="row g-4 mb-4">
+      <!-- System Activity Table -->
+      <div class="col-lg-7">
+        <div class="content-card h-100">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">System Activity</h2>
+            </div>
+            <a href="javascript:void(0)" class="card-action-link" data-bs-toggle="modal" data-bs-target="#platformReportsModal">View All</a>
+          </div>
+
+          <table class="custom-table" id="adminActivityTable">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Activity</th>
+                <th>User</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-muted">10:24 AM</td>
+                <td><i class="bi bi-person-plus text-primary me-1"></i> New user registered</td>
+                <td><code>student_2231</code></td>
+                <td>Student account created</td>
+              </tr>
+              <tr>
+                <td class="text-muted">10:11 AM</td>
+                <td><i class="bi bi-briefcase text-success me-1"></i> Job posted</td>
+                <td>TCS (Recruiter)</td>
+                <td>Graduate Trainee — 2027</td>
+              </tr>
+              <tr>
+                <td class="text-muted">09:58 AM</td>
+                <td><i class="bi bi-shield-check text-info me-1"></i> Company approved</td>
+                <td>Accenture</td>
+                <td>Company verification completed</td>
+              </tr>
+              <tr>
+                <td class="text-muted">09:32 AM</td>
+                <td><i class="bi bi-person-gear text-warning me-1"></i> Role updated</td>
+                <td>admin</td>
+                <td>Assigned TPO role to user_1145</td>
+              </tr>
+              <tr>
+                <td class="text-muted">09:10 AM</td>
+                <td><i class="bi bi-file-earmark-check text-success me-1"></i> Job approved</td>
+                <td>Wipro</td>
+                <td>Project Engineer — Approved</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Approval Queue -->
+      <div class="col-lg-5" id="approval-queue">
+        <div class="content-card h-100">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Approval Queue</h2>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-3" id="adminApprovalList">
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border queue-item" id="queue-item-1">
+              <div>
+                <div class="fw-bold small item-title">TechM</div>
+                <div class="text-muted item-sub" style="font-size: 0.75rem;">Company Registration</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(1, 'TechM Company Registration', true)">✓ Approve</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(1, 'TechM Company Registration', false)">Reject</button>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border queue-item" id="queue-item-2">
+              <div>
+                <div class="fw-bold small item-title">SDE Intern</div>
+                <div class="text-muted item-sub" style="font-size: 0.75rem;">Amazon · Job</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(2, 'Amazon SDE Intern Job', true)">✓ Approve</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(2, 'Amazon SDE Intern Job', false)">Reject</button>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border queue-item" id="queue-item-3">
+              <div>
+                <div class="fw-bold small item-title">Capgemini</div>
+                <div class="text-muted item-sub" style="font-size: 0.75rem;">Company Registration</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(3, 'Capgemini Registration', true)">✓ Approve</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(3, 'Capgemini Registration', false)">Reject</button>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between p-2 rounded-3 border queue-item" id="queue-item-4">
+              <div>
+                <div class="fw-bold small item-title">Graduate Engineer</div>
+                <div class="text-muted item-sub" style="font-size: 0.75rem;">Infosys · Job</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(4, 'Infosys Graduate Engineer Job', true)">✓ Approve</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" style="font-size: 0.78rem;" onclick="processApproval(4, 'Infosys Graduate Engineer Job', false)">Reject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: Platform Usage Analytics + Role Distribution -->
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="content-card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Platform Usage Analytics</h2>
+            </div>
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-primary active" id="btn-6m" onclick="updateUsageData('6M')">6M</button>
+              <button type="button" class="btn btn-outline-secondary" id="btn-3m" onclick="updateUsageData('3M')">3M</button>
+              <button type="button" class="btn btn-outline-secondary" id="btn-1m" onclick="updateUsageData('1M')">1M</button>
+            </div>
+          </div>
+          <div style="height: 240px;">
+            <canvas id="platformUsageChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="content-card">
+          <div class="card-header-flex">
+            <div>
+              <h2 class="card-title">Role Distribution</h2>
+            </div>
+          </div>
+          <div class="d-flex align-items-center justify-content-around">
+            <div style="width: 170px; height: 170px; position: relative;">
+              <canvas id="roleDistributionChart"></canvas>
+            </div>
+            <div class="small">
+              <div class="d-flex align-items-center gap-2 mb-2"><span class="badge rounded-circle p-1" style="background: #7C3AED;">&nbsp;</span> Students: <b>450</b> (93.4%)</div>
+              <div class="d-flex align-items-center gap-2 mb-2"><span class="badge rounded-circle p-1" style="background: #A855F7;">&nbsp;</span> Recruiters: <b>18</b> (3.7%)</div>
+              <div class="d-flex align-items-center gap-2 mb-2"><span class="badge rounded-circle p-1" style="background: #C084FC;">&nbsp;</span> TPOs: <b>8</b> (1.7%)</div>
+              <div class="d-flex align-items-center gap-2"><span class="badge rounded-circle p-1" style="background: #E9D5FF;">&nbsp;</span> Admins: <b>6</b> (1.2%)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- USER MANAGEMENT MODAL -->
+<div class="modal fade" id="userManagementModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-people-fill text-primary me-2"></i>Platform User Directory</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr class="text-muted small">
+                <th>#</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Assigned Role</th>
+                <th>Department / Org</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="u, iter : ${allUsers}">
+                <td class="text-muted" th:text="${iter.count}">1</td>
+                <td><strong th:text="${u.name}">User Name</strong></td>
+                <td class="text-muted small" th:text="${u.email}">user@campus.edu</td>
+                <td>
+                  <span class="badge rounded-pill px-2 py-1"
+                        th:classappend="${u.role == 'ADMIN' ? 'bg-purple-subtle text-purple' : (u.role == 'RECRUITER' ? 'bg-success-subtle text-success' : (u.role == 'TPO' ? 'bg-warning-subtle text-warning' : 'bg-primary-subtle text-primary'))}"
+                        th:text="${u.role}">ROLE</span>
+                </td>
+                <td class="small" th:text="${u.department != null && !u.department.isEmpty() ? u.department : 'General'}">Department</td>
+                <td class="small text-muted" th:text="${u.role == 'STUDENT' ? 'CGPA: ' + (u.cgpa != null ? u.cgpa : 'N/A') : 'Authorized'}">Details</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROLES & PERMISSIONS MODAL -->
+<div class="modal fade" id="rolesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Role-Based Access Matrix</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle small">
+            <thead class="table-light">
+              <tr>
+                <th>Feature / Capability</th>
+                <th>Student</th>
+                <th>Recruiter</th>
+                <th>TPO Officer</th>
+                <th>Administrator</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Browse & Apply for Jobs</td>
+                <td class="text-success fw-bold">✓ Allowed</td>
+                <td class="text-muted">—</td>
+                <td class="text-muted">—</td>
+                <td class="text-success">✓ Full Access</td>
+              </tr>
+              <tr>
+                <td>Post Job Openings</td>
+                <td class="text-muted">—</td>
+                <td class="text-success fw-bold">✓ Allowed</td>
+                <td class="text-success fw-bold">✓ Allowed</td>
+                <td class="text-success">✓ Full Access</td>
+              </tr>
+              <tr>
+                <td>Manage Candidate Applications</td>
+                <td class="text-muted">Personal Only</td>
+                <td class="text-success fw-bold">✓ Job Applicants</td>
+                <td class="text-success fw-bold">✓ All Students</td>
+                <td class="text-success">✓ Full Access</td>
+              </tr>
+              <tr>
+                <td>Schedule Placement Drives</td>
+                <td class="text-muted">—</td>
+                <td class="text-muted">—</td>
+                <td class="text-success fw-bold">✓ Allowed</td>
+                <td class="text-success">✓ Full Access</td>
+              </tr>
+              <tr>
+                <td>Platform Administration & Queue</td>
+                <td class="text-danger fw-bold">✕ Denied</td>
+                <td class="text-danger fw-bold">✕ Denied</td>
+                <td class="text-danger fw-bold">✕ Denied</td>
+                <td class="text-success fw-bold">✓ Master Access</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLATFORM REPORTS MODAL -->
+<div class="modal fade" id="platformReportsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Platform Audit Reports</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="d-grid gap-2">
+          <button class="btn btn-outline-primary rounded-pill py-2 text-start px-3" onclick="alert('User Audit Log exported (JSON/CSV).')">
+            <i class="bi bi-file-earmark-code me-2"></i> Export User Audit Trail (CSV)
+          </button>
+          <button class="btn btn-outline-primary rounded-pill py-2 text-start px-3" onclick="alert('Platform Analytics Report downloaded.')">
+            <i class="bi bi-file-earmark-spreadsheet me-2 text-success"></i> Activity & Placement KPI Report (XLSX)
+          </button>
+          <button class="btn btn-outline-primary rounded-pill py-2 text-start px-3" onclick="alert('Security Compliance Report downloaded.')">
+            <i class="bi bi-shield-check me-2 text-info"></i> Security & Role Compliance Report (PDF)
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill text-primary me-2"></i>Platform Settings</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="settingRegistration" checked>
+          <label class="form-check-label fw-semibold small" for="settingRegistration">Student Self-Registration Open</label>
+          <div class="text-muted" style="font-size: 0.75rem;">Allow incoming students to register accounts independently</div>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="settingEmailAlerts" checked>
+          <label class="form-check-label fw-semibold small" for="settingEmailAlerts">Real-time Email Notifications</label>
+          <div class="text-muted" style="font-size: 0.75rem;">Send automated notification alerts for shortlisting & drives</div>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="settingAutoApproval">
+          <label class="form-check-label fw-semibold small" for="settingAutoApproval">Auto-Approve Verified Company Openings</label>
+          <div class="text-muted" style="font-size: 0.75rem;">Skip approval queue for Tier-1 verified partner recruiters</div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal" onclick="alert('Settings saved successfully.')">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div class="modal fade" id="adminNotificationsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-bell-fill text-warning me-2"></i>Admin Platform Alerts</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-primary-subtle text-primary"><i class="bi bi-building-add"></i></div>
+            <div>
+              <div class="fw-bold small">Company Verification Requested</div>
+              <div class="text-muted small">TechM and Capgemini submitted registration documents for approval.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">10 mins ago</div>
+            </div>
+          </div>
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-success-subtle text-success"><i class="bi bi-shield-check"></i></div>
+            <div>
+              <div class="fw-bold small">System Security Audit Passed</div>
+              <div class="text-muted small">Weekly security check completed with zero access anomalies.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">4 hours ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Filter admin table
+  function filterAdminContent() {
+    const q = document.getElementById('adminSearchInput').value.toLowerCase();
+    const rows = document.querySelectorAll('#adminActivityTable tbody tr');
+    rows.forEach(r => {
+      r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+    const queue = document.querySelectorAll('#adminApprovalList .queue-item');
+    queue.forEach(item => {
+      item.style.display = item.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  // Interactive approval queue handler
+  function processApproval(id, title, approved) {
+    const item = document.getElementById('queue-item-' + id);
+    if (item) {
+      item.style.opacity = '0.5';
+      item.innerHTML = `<div class="w-100 text-center py-2"><span class="badge ${approved ? 'bg-success' : 'bg-danger'} rounded-pill px-3 py-1">${approved ? '✓ Approved' : 'Rejected'}: ${title}</span></div>`;
+    }
+  }
+
+  // Usage Analytics Chart
+  let usageChart;
+  const usageData = {
+    '6M': {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      line: [220, 280, 275, 340, 400, 480],
+      bar: [180, 240, 230, 310, 370, 420]
+    },
+    '3M': {
+      labels: ['Apr', 'May', 'Jun'],
+      line: [340, 400, 480],
+      bar: [310, 370, 420]
+    },
+    '1M': {
+      labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+      line: [390, 420, 450, 480],
+      bar: [350, 380, 410, 420]
+    }
+  };
+
+  usageChart = new Chart(document.getElementById('platformUsageChart'), {
+    type: 'bar',
+    data: {
+      labels: usageData['6M'].labels,
+      datasets: [
+        {
+          label: 'Platform Activity',
+          type: 'line',
+          data: usageData['6M'].line,
+          borderColor: '#7C3AED',
+          tension: 0.3,
+          fill: false,
+          pointBackgroundColor: '#7C3AED'
+        },
+        {
+          label: 'Active Users',
+          data: usageData['6M'].bar,
+          backgroundColor: '#C4B5FD',
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  function updateUsageData(range) {
+    ['6m', '3m', '1m'].forEach(k => {
+      const btn = document.getElementById('btn-' + k);
+      if (btn) {
+        btn.classList.remove('btn-primary', 'active');
+        btn.classList.add('btn-outline-secondary');
+      }
+    });
+    const activeBtn = document.getElementById('btn-' + range.toLowerCase());
+    if (activeBtn) {
+      activeBtn.classList.remove('btn-outline-secondary');
+      activeBtn.classList.add('btn-primary', 'active');
+    }
+
+    const d = usageData[range];
+    usageChart.data.labels = d.labels;
+    usageChart.data.datasets[0].data = d.line;
+    usageChart.data.datasets[1].data = d.bar;
+    usageChart.update();
+  }
+
+  // Role Distribution Donut
+  new Chart(document.getElementById('roleDistributionChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Students', 'Recruiters', 'TPOs', 'Admins'],
+      datasets: [{
+        data: [450, 18, 8, 6],
+        backgroundColor: ['#7C3AED', '#A855F7', '#C084FC', '#E9D5FF'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      cutout: '72%'
+    }
+  });
+</script>
+</body>
+</html>

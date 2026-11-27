@@ -1,5 +1,389 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CampusConnect Placement Portal</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link rel="stylesheet" th:href="@{/style.css}"></head><body>
-<nav class="navbar navbar-dark"><div class="container"><a class="navbar-brand fw-bold" href="/">CampusConnect</a><div><a class="btn btn-outline-light btn-sm me-2" href="/applications">Applications</a><a class="btn btn-light btn-sm" href="/jobs/new">Add Job</a></div></div></nav>
-<header class="hero"><div class="container"><span class="badge text-bg-light mb-3">STUDENT PLACEMENT PORTAL</span><h1>Build your future,<br>one opportunity at a time.</h1><p>Explore job openings and apply to opportunities that match your goals.</p><a class="btn btn-primary btn-lg" href="#jobs">Explore jobs</a></div></header>
-<main class="container py-5" id="jobs"><div th:if="${message}" class="alert alert-success" th:text="${message}"></div><div th:if="${error}" class="alert alert-danger" th:text="${error}"></div><p class="eyebrow">YOUR NEXT CHAPTER</p><h2 class="mb-4">Latest opportunities</h2>
-<div th:if="${jobs.isEmpty()}" class="alert alert-info">No jobs yet. Click Add Job to create a sample opening.</div><div class="row g-4"><div class="col-md-6 col-lg-4" th:each="job : ${jobs}"><div class="card job-card h-100"><div class="card-body p-4"><span class="company" th:text="${job.company}">Company</span><h4 class="mt-3" th:text="${job.title}">Role</h4><p class="text-secondary" th:text="${job.location}">Location</p><p><b>Eligibility:</b> <span th:text="${job.eligibility}">Eligibility</span></p><form th:action="@{/jobs/{id}/apply(id=${job.id})}" method="post"><input class="form-control mb-2" name="studentName" placeholder="Full name" required><input class="form-control mb-3" name="email" type="email" placeholder="Email address" required><button class="btn btn-primary w-100">Apply now</button></form></div></div></div></div></main><footer class="text-center py-4">CampusConnect · Student Placement Management System</footer></body></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Student Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body class="theme-student">
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/student" class="sidebar-brand">
+      <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+      <span>CampusHire</span>
+    </a>
+
+    <ul class="sidebar-menu">
+      <li><a href="/student" class="active"><i class="bi bi-house-door-fill"></i> Dashboard</a></li>
+      <li><a href="/student/jobs"><i class="bi bi-briefcase"></i> Jobs</a></li>
+      <li><a href="/student/applications"><i class="bi bi-stack"></i> Applications</a></li>
+      <li><a href="/student/profile"><i class="bi bi-person"></i> Profile</a></li>
+      <li><a href="/student/notifications"><i class="bi bi-bell"></i> Notifications <span class="badge-pill">3</span></a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="bi bi-bank2" style="font-size: 3rem;"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- TOP NAVBAR -->
+    <header class="top-navbar">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill px-3 py-2 text-white" style="background: #4361EE; font-size: 0.8rem; font-weight: 600;">
+          <i class="bi bi-mortarboard me-1"></i> Student Portal
+        </span>
+      </div>
+
+      <div class="top-nav-actions">
+        <!-- Notification button -->
+        <button class="icon-btn" title="Notifications" data-bs-toggle="modal" data-bs-target="#notificationsModal">
+          <i class="bi bi-bell"></i>
+          <span class="notify-dot"></span>
+        </button>
+
+        <!-- User Profile Dropdown -->
+        <div class="dropdown">
+          <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces" class="user-avatar" alt="Avatar">
+            <div class="user-info">
+              <span class="user-name" th:text="${currentUser != null ? currentUser.name : 'Ananya Sharma'}">Ananya Sharma</span>
+              <span class="user-sub" th:text="${currentUser != null && currentUser.department != null && !currentUser.department.isEmpty() ? currentUser.department : 'CSE · 2027'}">CSE · 2027</span>
+            </div>
+            <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: #64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+            <li class="px-3 py-2 border-bottom mb-1">
+              <div class="fw-bold small" th:text="${currentUser != null ? currentUser.name : 'Student User'}">Student User</div>
+              <div class="text-muted" style="font-size: 0.75rem;" th:text="${currentUser != null ? currentUser.email : ''}">student@campus.edu</div>
+              <span class="badge bg-primary-subtle text-primary mt-1" style="font-size: 0.7rem;">STUDENT</span>
+            </li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-person me-2"></i>My Profile</a></li>
+            <li><a class="dropdown-item rounded-3 small py-2" href="/applications"><i class="bi bi-stack me-2"></i>My Applications</a></li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- ALERT MESSAGES -->
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i><span th:text="${message}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- GREETING -->
+    <section class="greeting-section">
+      <div>
+        <h1 class="greeting-title" th:text="'Welcome back, ' + (${currentUser != null ? currentUser.name : 'Student'}) + '! 👋'">Welcome back, Ananya! 👋</h1>
+        <p class="greeting-subtitle">Track opportunities, manage applications and get placed.</p>
+      </div>
+      <div>
+        <a href="#recommended-jobs" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-bold" style="font-size: 0.85rem;">
+          <i class="bi bi-search me-1"></i> Browse Jobs
+        </a>
+      </div>
+    </section>
+
+    <!-- STAT CARDS (Image 1) -->
+    <section class="stat-cards-grid">
+      <!-- 1. Available Jobs -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #EEF2FF; color: #4361EE;">
+          <i class="bi bi-briefcase-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Available Jobs</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${availableJobsCount}">32</span>
+            <span class="stat-delta delta-up">↗ +6</span>
+          </div>
+          <div class="stat-subtext">Open opportunities</div>
+        </div>
+      </div>
+
+      <!-- 2. Applications -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #E0F2FE; color: #0284C7;">
+          <i class="bi bi-file-earmark-text-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Applications</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${applicationsCount}">5</span>
+            <span class="stat-delta delta-up">↗ +2</span>
+          </div>
+          <div class="stat-subtext">Submitted applications</div>
+        </div>
+      </div>
+
+      <!-- 3. Shortlisted -->
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #DCFCE7; color: #16A34A;">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Shortlisted</div>
+          <div class="stat-value-group">
+            <span class="stat-value" th:text="${shortlistedCount}">2</span>
+          </div>
+          <div class="stat-subtext">Proceed to next round</div>
+        </div>
+      </div>
+
+      <!-- 4. Profile Completion -->
+      <div class="stat-card" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#profileModal" title="Click to view and update profile">
+        <div class="stat-icon" style="background: #FEF3C7; color: #D97706;">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <div class="stat-content">
+          <div class="stat-label">Profile Completion</div>
+          <div class="stat-value-group">
+            <span class="stat-value">92%</span>
+          </div>
+          <div class="progress-container">
+            <div class="progress-bar-fill" style="width: 92%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD MAIN GRID -->
+    <div class="dashboard-grid">
+      <!-- LEFT: Recommended Opportunities -->
+      <div class="content-card" id="recommended-jobs">
+        <div class="card-header-flex">
+          <div>
+            <h2 class="card-title">Recommended Opportunities</h2>
+            <div class="card-subtitle">Based on your profile, skills and eligibility</div>
+          </div>
+          <a href="#recommended-jobs" class="card-action-link">View All Jobs <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div th:if="${jobs.isEmpty()}" class="alert alert-light text-center py-4 border rounded-3">
+          No job openings currently. Check back later for upcoming campus placements.
+        </div>
+
+        <!-- JOB ITEM CARDS -->
+        <div class="job-item-card" th:each="job : ${jobs}">
+          <div class="job-left">
+            <!-- Company Logo Badge -->
+            <div class="company-logo-squircle"
+                 th:style="'background: ' + (${#strings.containsIgnoreCase(job.company, 'Infosys')} ? '#007CC3' :
+                            (${#strings.containsIgnoreCase(job.company, 'TCS')} ? '#E21A4B' :
+                            (${#strings.containsIgnoreCase(job.company, 'Accenture')} ? '#A100FF' :
+                            (${#strings.containsIgnoreCase(job.company, 'Amazon')} ? '#FF9900' :
+                            (${#strings.containsIgnoreCase(job.company, 'Wipro')} ? '#342371' : '#4361EE')))))"
+                 th:text="${#strings.substring(job.company, 0, 3)}">
+              INF
+            </div>
+
+            <div class="job-details">
+              <h4 th:text="${job.title}">Software Engineer</h4>
+              <div class="job-meta-line">
+                <strong class="text-dark" th:text="${job.company}">Infosys</strong>
+                <span>•</span>
+                <span th:text="${job.location}">Hyderabad, Telangana</span>
+              </div>
+              <div class="job-tags-row">
+                <span class="pill-tag"><i class="bi bi-briefcase me-1"></i><span th:text="${job.jobType}">Full-time</span></span>
+                <span class="pill-tag"><i class="bi bi-currency-rupee me-1"></i><span th:text="${job.packageLpa}">₹ 6.0 LPA</span></span>
+                <span class="pill-tag"><i class="bi bi-mortarboard me-1"></i><span th:text="${job.cgpaRequired}">CGPA ≥ 7.0</span></span>
+                <span th:each="skill : ${job.skillsList}" class="pill-tag" th:text="${skill}">Java</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="job-right-actions">
+            <button class="btn-primary-action" data-bs-toggle="modal" th:data-bs-target="'#applyModal-' + ${job.id}">
+              Apply Now
+            </button>
+            <a href="javascript:void(0)" class="btn-outline-action" data-bs-toggle="modal" th:data-bs-target="'#applyModal-' + ${job.id}">
+              View Details →
+            </a>
+          </div>
+
+          <!-- APPLY MODAL -->
+          <div class="modal fade" th:id="'applyModal-' + ${job.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom-0 pb-0">
+                  <h5 class="modal-title fw-bold">Apply for <span th:text="${job.title}"></span></h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/jobs/{id}/apply(id=${job.id})}" method="post">
+                  <div class="modal-body py-4">
+                    <div class="p-3 bg-light rounded-3 mb-3">
+                      <div class="fw-bold" th:text="${job.company}">Company</div>
+                      <div class="text-muted small" th:text="${job.location}">Location</div>
+                      <div class="mt-2 text-primary fw-semibold small">Package: <span th:text="${job.packageLpa}"></span> | Criteria: <span th:text="${job.cgpaRequired}"></span></div>
+                      <div class="text-muted small mt-1" th:text="${job.eligibility}">Criteria</div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold small">Full Name</label>
+                      <input class="form-control rounded-3" name="studentName" th:value="${currentUser != null ? currentUser.name : 'Student'}" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold small">College Email Address</label>
+                      <input class="form-control rounded-3" name="email" type="email" th:value="${currentUser != null ? currentUser.email : 'student@campus.edu'}" required>
+                    </div>
+                  </div>
+                  <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Submit Application</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Application Activity -->
+      <div class="content-card">
+        <div class="card-header-flex">
+          <div>
+            <h2 class="card-title">Application Activity</h2>
+            <div class="card-subtitle">Track the status of your applications</div>
+          </div>
+        </div>
+
+        <div class="timeline-list">
+          <div th:if="${applications.isEmpty()}" class="text-muted small text-center py-3">
+            No applications submitted yet. Apply to jobs to see live updates.
+          </div>
+
+          <div class="timeline-item" th:each="app : ${applications}">
+            <div class="timeline-content-left">
+              <div class="timeline-bullet"
+                   th:style="'background: ' + (${app.status == 'Shortlisted'} ? '#10B981' :
+                              (${app.status == 'Interview'} ? '#F59E0B' :
+                              (${app.status == 'Selected'} ? '#059669' :
+                              (${app.status == 'Rejected'} ? '#EF4444' : '#3B82F6'))))"></div>
+              <div>
+                <div class="timeline-title">
+                  <span th:text="${app.job.company}">Infosys</span> — <span th:text="${app.job.title}">Software Engineer</span>
+                </div>
+                <div class="timeline-date">
+                  Applied on <span th:text="${app.formattedDate}">22 Jan 2025</span>
+                </div>
+              </div>
+            </div>
+
+            <span class="status-pill"
+                  th:classappend="'status-' + ${#strings.toLowerCase(app.status)}"
+                  th:text="${app.status}">
+              Shortlisted
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top text-center">
+          <a href="/applications" class="btn btn-outline-secondary w-100 rounded-pill py-2 fw-bold" style="font-size: 0.85rem;">
+            <i class="bi bi-stack me-2"></i> View All Applications
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- PROFILE EDIT MODAL -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-person-circle me-2 text-primary"></i>My Student Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form th:action="@{/profile/update}" method="post">
+        <div class="modal-body py-4">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Full Name</label>
+            <input class="form-control rounded-3" name="name" th:value="${currentUser != null ? currentUser.name : ''}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Email Address (Read-only)</label>
+            <input class="form-control rounded-3 bg-light" th:value="${currentUser != null ? currentUser.email : ''}" readonly>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold small text-muted">Phone Number</label>
+              <input class="form-control rounded-3" name="phone" th:value="${currentUser != null ? currentUser.phone : ''}" placeholder="+91 98765 43210">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small text-muted">Current CGPA</label>
+              <input class="form-control rounded-3" name="cgpa" th:value="${currentUser != null ? currentUser.cgpa : '8.8'}" placeholder="8.8">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small text-muted">Key Technical Skills</label>
+            <input class="form-control rounded-3" name="skills" th:value="${currentUser != null ? currentUser.skills : 'Java, Python, SQL, React'}" placeholder="Java, Python, Spring Boot, SQL">
+          </div>
+        </div>
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div class="modal fade" id="notificationsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-bell-fill text-warning me-2"></i>Campus Notifications</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="list-group list-group-flush">
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></div>
+            <div>
+              <div class="fw-bold small">Shortlisted by Infosys</div>
+              <div class="text-muted small">Your profile was shortlisted for Software Engineer (6.0 LPA). Check your email for assessment details.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">2 hours ago</div>
+            </div>
+          </div>
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-warning-subtle text-warning"><i class="bi bi-calendar-event-fill"></i></div>
+            <div>
+              <div class="fw-bold small">TCS Technical Interview</div>
+              <div class="text-muted small">Interview scheduled for Graduate Trainee on 20 Jan 2025 at 10:00 AM via Microsoft Teams.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">1 day ago</div>
+            </div>
+          </div>
+          <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+            <div class="rounded-circle p-2 bg-info-subtle text-info"><i class="bi bi-building"></i></div>
+            <div>
+              <div class="fw-bold small">New Drive Announced: Amazon SDE</div>
+              <div class="text-muted small">Amazon has announced campus recruitment drive for SDE Intern with stipend ₹80,000/mo. Eligible CGPA ≥ 7.5.</div>
+              <div class="text-muted" style="font-size: 0.72rem;">2 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

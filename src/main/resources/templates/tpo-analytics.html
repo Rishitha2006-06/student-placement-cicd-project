@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Placement Analytics</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="theme-tpo">
+
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="/tpo" class="sidebar-brand">
+      <div class="brand-icon" style="background: linear-gradient(135deg, #F97316, #EA580C);"><i class="bi bi-mortarboard-fill"></i></div>
+      <span>CampusHire</span>
+    </a>
+
+    <div class="portal-badge" style="color: #FED7AA; border-color: rgba(249, 115, 22, 0.3); background: rgba(249, 115, 22, 0.1);">
+      <i class="bi bi-people"></i> Placement Officer Portal
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a href="/tpo"><i class="bi bi-house-door"></i> Dashboard</a></li>
+      <li><a href="/tpo/students"><i class="bi bi-person-lines-fill"></i> Students</a></li>
+      <li><a href="/tpo/companies"><i class="bi bi-buildings"></i> Companies</a></li>
+      <li><a href="/tpo/approvals"><i class="bi bi-check2-square"></i> Job Approvals <span class="badge-pill">7</span></a></li>
+      <li><a href="/tpo/drives"><i class="bi bi-calendar-check"></i> Placement Drives</a></li>
+      <li><a href="/tpo/analytics" class="active" style="background: #F97316;"><i class="bi bi-graph-up-arrow"></i> Analytics</a></li>
+      <li><a href="/tpo/reports"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="bi bi-graph-up" style="font-size: 3rem;"></i>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="top-navbar">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill px-3 py-2 text-white" style="background: #F97316; font-size: 0.8rem; font-weight: 600;">
+          <i class="bi bi-bar-chart me-1"></i> Placement KPI Analytics
+        </span>
+      </div>
+
+      <div class="top-nav-actions">
+        <div class="dropdown">
+          <div class="user-profile-btn" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+            <div class="user-avatar d-flex align-items-center justify-content-center text-white fw-bold" style="background: #F97316;"
+                 th:text="${currentUser != null ? #strings.substring(currentUser.name, 0, 1) : 'T'}">T</div>
+            <div class="user-info">
+              <span class="user-name" th:text="${currentUser != null ? currentUser.name : 'TPO Admin'}">TPO Admin</span>
+              <span class="user-sub">Placement Officer</span>
+            </div>
+            <i class="bi bi-chevron-down ms-1" style="font-size: 0.75rem; color: #64748B;"></i>
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2 mt-2">
+            <li><a class="dropdown-item rounded-3 small py-2 text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <section class="greeting-section">
+      <div>
+        <h1 class="greeting-title">Campus Placement Analytics & Insights</h1>
+        <p class="greeting-subtitle">Evaluate yearly recruitment trends, offer ratios, and branch-level hiring distribution.</p>
+      </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="content-card h-100">
+          <h2 class="card-title mb-3">Monthly Placements Breakdown</h2>
+          <div style="height: 260px;">
+            <canvas id="tpoMonthlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="content-card h-100">
+          <h2 class="card-title mb-3">Placement Conversion Rate</h2>
+          <div style="height: 200px; position: relative;">
+            <canvas id="tpoDonutChart"></canvas>
+          </div>
+          <div class="mt-3 text-center">
+            <span class="badge bg-success-subtle text-success fs-6 fw-bold px-3 py-1">78% Campus Placed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  new Chart(document.getElementById('tpoMonthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+      datasets: [{
+        label: 'Placed Students',
+        data: [45, 70, 60, 85, 95, 78],
+        backgroundColor: '#F97316',
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  new Chart(document.getElementById('tpoDonutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Placed (78%)', 'In Process (14%)', 'Not Placed (8%)'],
+      datasets: [{
+        data: [78, 14, 8],
+        backgroundColor: ['#F97316', '#FDBA74', '#FED7AA'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '70%'
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusHire — Create Account</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0F172A;
+      padding: 30px 15px;
+    }
+    .auth-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 820px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+      padding: 44px;
+    }
+    .role-option-card {
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .role-option-card:hover {
+      border-color: #4361EE;
+      background: #F8FAFC;
+    }
+    .btn-check:checked + .role-option-card {
+      border-color: #4361EE;
+      background: #EEF2FF;
+      color: #4361EE;
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center gap-2 mb-2">
+        <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+        <span class="fs-4 fw-bold">CampusHire</span>
+      </div>
+      <h3 class="fw-bold mb-1">Create your Portal Account</h3>
+      <p class="text-muted small">Select your role and start streamlining placement workflows</p>
+    </div>
+
+    <!-- ALERTS -->
+    <div th:if="${error}" class="alert alert-danger rounded-3 small py-2 mb-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i><span th:text="${error}"></span>
+    </div>
+
+    <form th:action="@{/register}" method="post">
+      <!-- ROLE SELECTOR -->
+      <label class="form-label fw-bold small text-muted mb-2">Select Your Role</label>
+      <div class="row g-2 mb-4">
+        <div class="col-3">
+          <input type="radio" class="btn-check" name="role" id="role-student" value="STUDENT" checked>
+          <label class="role-option-card w-100" for="role-student">
+            <i class="bi bi-mortarboard fs-4 d-block mb-1"></i>
+            <span class="fw-bold small d-block">Student</span>
+          </label>
+        </div>
+
+        <div class="col-3">
+          <input type="radio" class="btn-check" name="role" id="role-recruiter" value="RECRUITER">
+          <label class="role-option-card w-100" for="role-recruiter">
+            <i class="bi bi-briefcase fs-4 d-block mb-1"></i>
+            <span class="fw-bold small d-block">Recruiter</span>
+          </label>
+        </div>
+
+        <div class="col-3">
+          <input type="radio" class="btn-check" name="role" id="role-tpo" value="TPO">
+          <label class="role-option-card w-100" for="role-tpo">
+            <i class="bi bi-people fs-4 d-block mb-1"></i>
+            <span class="fw-bold small d-block">TPO Officer</span>
+          </label>
+        </div>
+
+        <div class="col-3">
+          <input type="radio" class="btn-check" name="role" id="role-admin" value="ADMIN">
+          <label class="role-option-card w-100" for="role-admin">
+            <i class="bi bi-shield-lock fs-4 d-block mb-1"></i>
+            <span class="fw-bold small d-block">Admin</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- FORM FIELDS -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-bold small text-muted">Full Name *</label>
+          <input class="form-control rounded-3" name="name" placeholder="e.g. Ananya Sharma" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-bold small text-muted">Email Address *</label>
+          <input class="form-control rounded-3" type="email" name="email" placeholder="e.g. student@campus.edu" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-bold small text-muted">Password *</label>
+          <input class="form-control rounded-3" type="password" name="password" placeholder="Create a strong password" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-bold small text-muted">Department / Organization</label>
+          <input class="form-control rounded-3" name="department" placeholder="e.g. CSE · 2027 or Google">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-bold small text-muted">CGPA (For Students)</label>
+          <input class="form-control rounded-3" name="cgpa" placeholder="e.g. 8.5">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-bold small text-muted">Key Skills</label>
+          <input class="form-control rounded-3" name="skills" placeholder="e.g. Java, Python, SQL, React">
+        </div>
+
+        <div class="col-12 pt-3">
+          <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold" style="background: #4361EE; border: none;">
+            Complete Registration & Enter Portal <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="text-center mt-4">
+      <span class="text-muted small">Already have an account? </span>
+      <a href="/login" class="text-primary fw-bold small text-decoration-none">Sign In</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
