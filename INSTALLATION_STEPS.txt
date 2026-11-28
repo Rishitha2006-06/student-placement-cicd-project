@@ -1,0 +1,519 @@
+================================================================================
+STUDENT PLACEMENT MANAGEMENT SYSTEM - PREREQUISITE INSTALLATION GUIDE
+================================================================================
+1. REQUIRED SOFTWARE OVERVIEW
+================================================================================
+
+Based on inspection of the project repository (pom.xml, Dockerfile, 
+docker-compose.yml, Jenkinsfile, and k8s manifests), the required software is 
+categorized below:
+
+A. MANDATORY SOFTWARE (Required to build and run the application locally):
+-------------------------------------------------------------------------
+1. Git:
+   Version: 2.40.0 or higher
+   Purpose: Version control system to clone the repository and track code changes.
+
+2. Java Development Kit (JDK):
+   Version: Java 21 (LTS) - verified from pom.xml (<java.version>21</java.version>)
+   Purpose: Provides the Java compiler (javac) and runtime (java) to build and run
+   the Spring Boot application.
+
+3. Apache Maven:
+   Version: 3.9.x (e.g., 3.9.6 or 3.9.16)
+   Purpose: Project management and build automation tool to manage project
+   dependencies, compile code, execute tests, and package JAR files.
+
+4. MySQL Community Server:
+   Version: 8.0 or 8.4 LTS - verified from pom.xml (mysql-connector-j) and 
+   docker-compose.yml (mysql:8.4)
+   Purpose: Relational database management system used by the application to store
+   users, jobs, student profiles, applications, and placement drive data.
+
+5. Code Editor / IDE:
+   Version: IntelliJ IDEA Community Edition (2024.x) OR Visual Studio Code (latest)
+   Purpose: Development environment for inspecting, editing, and debugging code.
+
+6. Docker Desktop:
+   Version: 4.25.0 or higher (with Docker Engine 24+ and Docker Compose v2)
+   Purpose: Runs the multi-container environment (MySQL container and Spring Boot
+   app container) and builds the application Docker image defined in Dockerfile.
+
+7. Jenkins Automation Server:
+   Version: Jenkins 2.440+ / 2.568+ (LTS)
+   Purpose: Automates the continuous integration and deployment pipeline defined
+   in Jenkinsfile (code checkout, build, unit testing, and Docker packaging).
+
+8. Kubernetes (kubectl & Minikube / Docker Kubernetes):
+   Version: kubectl v1.28 or higher, Minikube v1.32 or higher
+   Purpose: Orchestration tools to test and run the Kubernetes deployment manifests
+   located in the k8s/ directory.
+
+================================================================================
+2. RECOMMENDED INSTALLATION ORDER
+================================================================================
+
+Follow this exact order to prevent dependency or environment conflicts:
+
+  STEP 1  - Install Git
+  STEP 2  - Install Java Development Kit (JDK 21)
+  STEP 3  - Configure Java Environment Variables (JAVA_HOME and PATH)
+  STEP 4  - Install Apache Maven
+  STEP 5  - Configure Maven Environment Variables (MAVEN_HOME and PATH)
+  STEP 6  - Install MySQL Community Server
+  STEP 7  - Install an IDE (IntelliJ IDEA or VS Code)
+  STEP 8  - Install Docker Desktop
+  STEP 9  - Install Jenkins Automation Server
+  STEP 10 - Install Kubernetes CLI (kubectl) and Local Cluster (Minikube)
+
+================================================================================
+3. STEP-BY-STEP INSTALLATION INSTRUCTIONS
+================================================================================
+
+--------------------------------------------------------------------------------
+STEP 1: INSTALL GIT
+--------------------------------------------------------------------------------
+- Software Name: Git for Windows
+- Purpose: Clone and manage project source code from GitHub.
+- Required Version: 2.40.0 or higher (64-bit)
+- Official Download Link: https://git-scm.com/download/win
+
+Windows Installation Steps:
+1. Open https://git-scm.com/download/win in your web browser.
+2. Click on "Click here to download" or select the "64-bit Git for Windows Setup".
+3. Once downloaded, double-click the installer file (e.g., Git-2.x.x-64-bit.exe).
+4. When prompted by Windows User Account Control, click "Yes".
+5. Click "Next" through the License Information screen.
+6. Select Destination Location: Keep default (C:\Program Files\Git) and click "Next".
+7. Select Components: Keep defaults selected and click "Next".
+8. Default Editor: Choose your preferred text editor (e.g., Notepad, VS Code) 
+   and click "Next".
+9. Initial Branch Name: Select "Override the default branch name for new repositories"
+   and type "main", then click "Next".
+10. Adjusting your PATH environment: Choose "Git from the command line and also 
+    from 3rd-party software" (Recommended) and click "Next".
+11. Choosing HTTPS transport backend: Keep "Use the OpenSSL library" and click "Next".
+12. Configuring line ending conversions: Select "Checkout Windows-style, commit 
+    Unix-style line endings" and click "Next".
+13. Configuring the terminal emulator: Choose "Use MinTTY" and click "Next".
+14. Keep default options for remaining screens and click "Install".
+15. When finished, uncheck "View Release Notes" and click "Finish".
+
+Verification:
+1. Open a new Command Prompt or PowerShell window.
+2. Run the command:
+     git --version
+3. Expected Output:
+     git version 2.xx.x.windows.x
+   (A version number like 2.40.0 or higher confirms successful installation).
+
+--------------------------------------------------------------------------------
+STEP 2: INSTALL JAVA DEVELOPMENT KIT (JDK 21)
+--------------------------------------------------------------------------------
+- Software Name: Eclipse Temurin JDK 21 (Adoptium) or Oracle JDK 21
+- Purpose: Compiles and runs the Java 21 Spring Boot application.
+- Required Version: Java 21 (LTS) - Required by project pom.xml
+- Official Download Link:
+  Eclipse Temurin (Recommended): https://adoptium.net/temurin/releases/?version=21
+  Oracle JDK: https://www.oracle.com/java/technologies/downloads/#java21
+
+Windows Installation Steps:
+1. Open https://adoptium.net/temurin/releases/?version=21 in your browser.
+2. Set Operating System to "Windows", Architecture to "x64", and Package Type to "JDK".
+3. Download the ".msi" installer (e.g., OpenJDK21U-jdk_x64_windows_hotspot_21.x.x.msi).
+4. Double-click the downloaded .msi file to start setup.
+5. In the Welcome screen, click "Next".
+6. In the Custom Setup screen, click on the dropdown icon next to:
+   - "Set JAVA_HOME variable" -> Select "Will be installed on local hard drive".
+   - "Add to PATH" -> Select "Will be installed on local hard drive".
+7. Keep the default installation directory:
+   C:\Program Files\Eclipse Adoptium\jdk-21.x.x-hotspot\
+   (Or if using Oracle JDK: C:\Program Files\Java\jdk-21\)
+8. Click "Next", then click "Install".
+9. When prompted by Windows User Account Control, click "Yes".
+10. Once installation finishes, click "Finish".
+
+--------------------------------------------------------------------------------
+STEP 3: CONFIGURE JAVA ENVIRONMENT VARIABLES (JAVA_HOME & PATH)
+--------------------------------------------------------------------------------
+Even if the installer configured variables, verify and set them manually to 
+guarantee system-wide compatibility with Maven and IDEs.
+
+Configuration Steps on Windows:
+1. Press the Windows Key, type "environment variables", and click:
+   "Edit the system environment variables".
+2. In the System Properties dialog, click the "Environment Variables..." button
+   at the bottom right.
+3. Under the "System variables" section (lower panel), check if JAVA_HOME exists:
+   - If JAVA_HOME does NOT exist:
+     a. Click "New...".
+     b. Variable name: JAVA_HOME
+     c. Variable value: C:\Program Files\Eclipse Adoptium\jdk-21.0.x-hotspot
+        (Or the exact folder path where your JDK 21 was installed).
+     d. Click "OK".
+   - If JAVA_HOME already exists:
+     a. Select JAVA_HOME and click "Edit...".
+     b. Verify the path points to your JDK 21 root folder (not the bin folder).
+     c. Click "OK".
+4. In the same "System variables" section, locate the "Path" variable and select it:
+   a. Click "Edit...".
+   b. Look for %JAVA_HOME%\bin or the path to your JDK bin folder.
+   c. If missing, click "New", type:
+        %JAVA_HOME%\bin
+   d. Click "OK" to close the Path editor.
+5. Click "OK" to close the Environment Variables window.
+6. Click "OK" to close System Properties.
+
+Verification:
+1. IMPORTANT: Close all existing Command Prompt or PowerShell windows and open 
+   a fresh Command Prompt window.
+2. Run the command:
+     java -version
+3. Expected Output:
+     openjdk version "21.x.x" ... OpenJDK Runtime Environment
+     (or java version "21.x.x" Java(TM) SE Runtime Environment)
+4. Run the command:
+     javac -version
+5. Expected Output:
+     javac 21.x.x
+6. Run the command:
+     echo %JAVA_HOME%
+7. Expected Output:
+     C:\Program Files\Eclipse Adoptium\jdk-21.x.x-hotspot (or your JDK 21 path).
+
+--------------------------------------------------------------------------------
+STEP 4: INSTALL APACHE MAVEN
+--------------------------------------------------------------------------------
+- Software Name: Apache Maven
+- Purpose: Builds the Spring Boot project, resolves dependencies, and runs tests.
+- Required Version: Maven 3.9.x (e.g., 3.9.6 or 3.9.16)
+- Official Download Link: https://maven.apache.org/download.cgi
+
+Windows Installation Steps:
+1. Open https://maven.apache.org/download.cgi in your browser.
+2. Under "Files", locate the "Binary zip archive" (e.g., apache-maven-3.9.x-bin.zip).
+3. Click the link to download the ZIP file.
+4. Once downloaded, right-click the ZIP file and select "Extract All...".
+5. Choose a permanent location on your drive with no spaces in the path:
+   Recommended: C:\Program Files\Apache\apache-maven-3.9.16
+   Alternative: C:\apache-maven-3.9.16
+6. Click "Extract".
+7. Verify that inside that folder you can see directories named "bin", "boot", 
+   "conf", and "lib".
+
+--------------------------------------------------------------------------------
+STEP 5: CONFIGURE MAVEN ENVIRONMENT VARIABLES (MAVEN_HOME & PATH)
+--------------------------------------------------------------------------------
+Configuration Steps on Windows:
+1. Press Windows Key, type "environment variables", and select:
+   "Edit the system environment variables".
+2. Click "Environment Variables...".
+3. Under "System variables" (lower panel), click "New...":
+   a. Variable name: MAVEN_HOME
+   b. Variable value: C:\Program Files\Apache\apache-maven-3.9.16
+      (Or your actual extracted Maven folder path).
+   c. Click "OK".
+4. In the same "System variables" section, locate and select the "Path" variable:
+   a. Click "Edit...".
+   b. Click "New".
+   c. Type:
+        %MAVEN_HOME%\bin
+   d. Click "OK" to close the Path editor.
+5. Click "OK" on Environment Variables and "OK" on System Properties.
+
+Verification:
+1. Open a new Command Prompt or PowerShell window.
+2. Run the command:
+     mvn -version
+3. Expected Output:
+     Apache Maven 3.9.x (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)
+     Maven home: C:\Program Files\Apache\apache-maven-3.9.x
+     Java version: 21.x.x, vendor: ...
+     Default locale: ..., platform encoding: ...
+     OS name: "windows ..."
+   (Verify that Maven detects Java version 21).
+
+--------------------------------------------------------------------------------
+STEP 6: INSTALL MYSQL COMMUNITY SERVER
+--------------------------------------------------------------------------------
+- Software Name: MySQL Community Server & MySQL Installer for Windows
+- Purpose: Local relational database server storing application records.
+- Required Version: MySQL 8.0 or MySQL 8.4 LTS
+- Official Download Link: https://dev.mysql.com/downloads/installer/
+
+Windows Installation Steps:
+1. Open https://dev.mysql.com/downloads/installer/ in your browser.
+2. Download the MySQL Installer:
+   Select "Windows (x86, 32-bit), MSI Installer" (the larger ~300 MB file 
+   marked "mysql-installer-community-*.msi").
+3. Click "No thanks, just start my download" if prompted to log in.
+4. Run the downloaded .msi file. When prompted by User Account Control, click "Yes".
+5. Choosing a Setup Type:
+   - Select "Server only" (or "Developer Default" if you also want MySQL Workbench).
+   - Click "Next".
+6. Check Requirements: If all prerequisites are met, click "Next" (or "Execute" 
+   if any visual C++ redistributable packages need to be installed first).
+7. Installation: Click "Execute" to download and install MySQL Server.
+   Once finished, click "Next".
+8. Type and Networking:
+   - Config Type: Select "Development Computer".
+   - Connectivity: Check "TCP/IP", keep Port at 3306.
+   - Check "Open Windows Firewall ports for network access".
+   - Click "Next".
+9. Authentication Method:
+   - Select "Use Strong Password Encryption for Authentication (RECOMMENDED)".
+   - Click "Next".
+10. Accounts and Roles:
+    - Enter a MySQL Root Password.
+    - Write down or remember this root password securely.
+    - Click "Next".
+11. Windows Service:
+    - Ensure "Configure MySQL Server as a Windows Service" is checked.
+    - Windows Service Name: Keep default (MySQL80 or MySQL84).
+    - Check "Start the MySQL Server at System Startup".
+    - Run Windows Service as: "Standard System Account".
+    - Click "Next".
+12. Server File Permissions: Select "Yes, grant full access", click "Next".
+13. Apply Configuration: Click "Execute". The installer will initialize the 
+    database, update firewall rules, and start the Windows service.
+14. Once all checkmarks are green, click "Finish", then click "Next" and "Finish" 
+    to exit the installer.
+
+Add MySQL to System PATH:
+1. Open Environment Variables (System Properties -> Environment Variables).
+2. Under "System variables", select "Path" and click "Edit...".
+3. Click "New", and add the path to MySQL bin directory:
+   Default: C:\Program Files\MySQL\MySQL Server 8.4\bin
+   (or C:\Program Files\MySQL\MySQL Server 8.0\bin)
+4. Click "OK" on all windows.
+
+Verification:
+1. Open a new Command Prompt or PowerShell window.
+2. Run the command:
+     mysql --version
+3. Expected Output:
+     mysql  Ver 8.x.x for Win64 on x86_64 (MySQL Community Server - GPL)
+4. Verify MySQL service is active:
+     In PowerShell:
+       Get-Service -Name MySQL*
+     Expected Output: Status shows "Running".
+
+--------------------------------------------------------------------------------
+STEP 7: INSTALL AN IDE (INTELLIJ IDEA OR VS CODE)
+--------------------------------------------------------------------------------
+- Software Name: IntelliJ IDEA Community Edition OR Visual Studio Code
+- Purpose: Code editing, compilation, navigation, and debugging.
+- Required Version: IntelliJ IDEA Community 2024.x OR VS Code (latest)
+- Official Download Links:
+  IntelliJ IDEA: https://www.jetbrains.com/idea/download/?section=windows
+  VS Code: https://code.visualstudio.com/Download
+
+Option A: IntelliJ IDEA Community Edition (Recommended for Spring Boot Java)
+1. Visit https://www.jetbrains.com/idea/download/?section=windows
+2. Scroll down to "IntelliJ IDEA Community Edition" (.exe).
+3. Click "Download".
+4. Run the downloaded installer file (ideaIC-*.exe).
+5. Click "Next" on the Welcome screen.
+6. Keep default install location (C:\Program Files\JetBrains\...) and click "Next".
+7. Installation Options:
+   - Check "Create Desktop Shortcut".
+   - Check "Update PATH Variable (restart needed)".
+   - Check "Update Context Menu: Open Folder as Project".
+   - Check ".java" under Create Associations.
+8. Click "Next", then click "Install".
+9. When finished, select "I want to manually reboot later" and click "Finish".
+
+Option B: Visual Studio Code
+1. Visit https://code.visualstudio.com/Download and click the "Windows" installer.
+2. Run the downloaded setup file (VSCodeUserSetup-*.exe).
+3. Accept the agreement and click "Next".
+4. Check all boxes under Additional Tasks:
+   - "Add 'Open with Code' action to Windows Explorer file context menu"
+   - "Add 'Open with Code' action to Windows Explorer directory context menu"
+   - "Register Code as an editor for supported file types"
+   - "Add to PATH (requires shell restart)"
+5. Click "Next", then "Install", and click "Finish".
+6. Open VS Code, press Ctrl+Shift+X to open Extensions.
+7. Search for and install: "Extension Pack for Java" (by Microsoft).
+8. Search for and install: "Spring Boot Extension Pack" (by VMware).
+
+Verification:
+- Launch your chosen IDE from the Start menu.
+- Ensure it launches properly and detects the installed JDK 21.
+
+--------------------------------------------------------------------------------
+STEP 8: INSTALL DOCKER DESKTOP (OPTIONAL - FOR DEVOPS EXECUTION)
+--------------------------------------------------------------------------------
+- Software Name: Docker Desktop for Windows
+- Purpose: Builds container images and manages multi-container environments.
+- Required Version: Docker Desktop 4.25.0 or higher
+- Official Download Link: https://www.docker.com/products/docker-desktop/
+
+Prerequisites on Windows:
+- Windows 10/11 64-bit (Home, Pro, or Enterprise).
+- Virtualization enabled in BIOS/UEFI.
+- Windows Subsystem for Linux 2 (WSL 2).
+
+Windows Installation Steps:
+1. Ensure WSL 2 is installed and updated:
+   Open PowerShell as Administrator and run:
+     wsl --install --no-distribution
+     wsl --update
+2. Download Docker Desktop Installer from https://www.docker.com/products/docker-desktop/
+3. Double-click "Docker Desktop Installer.exe" to run it.
+4. When prompted, ensure "Use WSL 2 instead of Hyper-V (recommended)" is checked.
+5. If you want a desktop shortcut, ensure that option is checked.
+6. Click "OK". The installation files will be extracted and installed.
+7. Once installation finishes, click "Close and restart" to restart your computer.
+8. After your computer restarts, launch Docker Desktop from the Start Menu.
+9. Accept the Docker Subscription Service Agreement by clicking "Accept".
+10. Wait for the Docker engine to start. In the bottom-left corner of the Docker 
+    Desktop window, verify the indicator icon turns green with "Engine running".
+
+Docker Configuration Settings:
+1. In Docker Desktop, click the Settings gear icon (top right).
+2. Under "General", ensure "Use the WSL 2 based engine" is checked.
+3. Under "Resources" -> "WSL Integration", verify that integration with your 
+   default WSL distro is enabled.
+4. Click "Apply & restart" if changes were made.
+
+Verification:
+1. Open a new PowerShell window.
+2. Run the command:
+     docker --version
+3. Expected Output:
+     Docker version 24.x.x (or 26.x.x / 27.x.x), build ...
+4. Run the command:
+     docker compose version
+5. Expected Output:
+     Docker Compose version v2.x.x
+
+--------------------------------------------------------------------------------
+STEP 9: INSTALL JENKINS AUTOMATION SERVER (OPTIONAL - FOR CI/CD PIPELINE)
+--------------------------------------------------------------------------------
+- Software Name: Jenkins Automation Server
+- Purpose: Runs the automated CI/CD build, test, and container packaging pipeline.
+- Required Version: Jenkins 2.440+ or 2.568+ (LTS)
+- Official Download Link: https://www.jenkins.io/download/
+
+Windows Installation Steps:
+1. Open https://www.jenkins.io/download/ in your browser.
+2. Under "Windows", download the Jenkins Windows Installer (.msi).
+3. Run the downloaded installer file (jenkins.msi).
+4. Welcome screen: Click "Next".
+5. Destination Folder: Keep default (C:\Program Files\Jenkins) and click "Next".
+6. Service Logon Credentials:
+   - Select "Run service as LocalSystem" (recommended for single-user dev machines)
+   - Click "Next".
+7. Port Selection:
+   - Enter port: 9090 (Using 9090 prevents collision with application port 8080).
+   - Click "Test Port". Verify a green checkmark appears confirming port is free.
+   - Click "Next".
+8. Select Java Home Directory:
+   - Point to your installed JDK directory:
+     C:\Program Files\Eclipse Adoptium\jdk-21.x.x-hotspot
+     (or C:\Program Files\Java\jdk-21.x.x)
+   - Click "Next".
+9. Click "Install". When prompted by Windows User Account Control, click "Yes".
+10. Click "Finish" when installation completes.
+
+Initial Jenkins Web Configuration:
+1. Open your web browser and navigate to:
+     http://localhost:9090
+2. Locate the Administrator password:
+   Open PowerShell and view the generated initial password:
+     Get-Content "C:\ProgramData\Jenkins\.jenkins\secrets\initialAdminPassword"
+3. Copy the password, paste it into the "Administrator password" field, and click 
+   "Continue".
+4. Customize Jenkins: Click "Install suggested plugins". Wait for plugins to finish.
+5. Create First Admin User: Fill in username, password, full name, and email.
+6. Instance Configuration: Verify URL is http://localhost:9090/ and click "Save and Finish".
+7. Click "Start using Jenkins".
+
+Configure Global Tools in Jenkins:
+1. From the Jenkins dashboard, click "Manage Jenkins" -> "Tools".
+2. Under "JDK installations":
+   - Click "Add JDK".
+   - Name: java_home
+   - Uncheck "Install automatically".
+   - JAVA_HOME: C:\Program Files\Java\jdk-21.0.11 (or your JDK 21 folder path).
+3. Under "Maven installations":
+   - Click "Add Maven".
+   - Name: Maven-3.9.16
+   - Uncheck "Install automatically".
+   - MAVEN_HOME: C:\apache-maven-3.9.16 (or your extracted Maven folder path).
+4. Click "Save" at the bottom of the page.
+
+Verification:
+1. Open http://localhost:9090 in your browser.
+2. Sign in with your admin credentials.
+3. The Jenkins dashboard loads with full administrative access.
+
+--------------------------------------------------------------------------------
+STEP 10: INSTALL KUBERNETES TOOLS (OPTIONAL - FOR K8S MANIFEST DEPLOYMENTS)
+--------------------------------------------------------------------------------
+- Software Name: Kubernetes Command-Line Tool (kubectl) & Local Cluster (Minikube)
+- Purpose: Inspect, apply, and manage Kubernetes manifests in the k8s/ directory.
+- Required Version: kubectl v1.28 or higher, Minikube v1.32 or higher
+- Official Download Links:
+  kubectl: https://kubernetes.io/docs/tasks/tools/install-kubectl-windows/
+  Minikube: https://minikube.sigs.k8s.io/docs/start/
+
+Method A: Enable Kubernetes directly via Docker Desktop (Easiest Method)
+1. Open Docker Desktop.
+2. Click the Settings gear icon (top right).
+3. Click the "Kubernetes" tab in the left sidebar.
+4. Check the box "Enable Kubernetes".
+5. Click "Apply & restart".
+6. Confirm the installation dialog. Docker Desktop will automatically download 
+   Kubernetes images, start a single-node cluster, and install the kubectl CLI.
+
+Method B: Standalone kubectl and Minikube Installation
+1. Install kubectl:
+   a. Create a dedicated folder: C:\k8s
+   b. Download kubectl.exe v1.28+ from:
+      https://dl.k8s.io/release/v1.30.0/bin/windows/amd64/kubectl.exe
+   c. Place kubectl.exe into C:\k8s\
+   d. Add C:\k8s to your System PATH variable.
+2. Install Minikube:
+   a. Download "minikube-installer.exe" from https://minikube.sigs.k8s.io/docs/start/
+   b. Run the installer and complete setup.
+   c. Open PowerShell and start Minikube using Docker driver:
+        minikube start --driver=docker
+
+Verification:
+1. Open a new PowerShell window.
+2. Run the command:
+     kubectl version --client
+3. Expected Output:
+     Client Version: v1.xx.x
+4. Run the command:
+     kubectl cluster-info
+5. Expected Output:
+     Kubernetes control plane is running at https://...
+
+================================================================================
+4. CONSOLIDATED WINDOWS ENVIRONMENT VARIABLES SUMMARY
+================================================================================
+
+Ensure the following environment variables are properly set in:
+Windows Settings -> Edit system environment variables -> Environment Variables -> System variables
+
++---------------------+---------------------------------------------------------+
+| Variable Name       | Expected Value (Example Path)                          |
++---------------------+---------------------------------------------------------+
+| JAVA_HOME           | C:\Program Files\Eclipse Adoptium\jdk-21.0.x-hotspot   |
+| MAVEN_HOME          | C:\Program Files\Apache\apache-maven-3.9.16             |
++---------------------+---------------------------------------------------------+
+
+Entries that MUST be included inside the System "Path" variable:
+- %JAVA_HOME%\bin
+- %MAVEN_HOME%\bin
+- C:\Program Files\Git\cmd
+- C:\Program Files\MySQL\MySQL Server 8.4\bin (or 8.0\bin)
+- C:\Program Files\Docker\Docker\resources\bin (Added automatically by Docker)
+
+How to apply changes:
+Always close existing Command Prompt and PowerShell windows and open a new 
+terminal window after editing environment variables.
+
